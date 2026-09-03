@@ -13,6 +13,7 @@ androidComponents {
 }
 
 dependencies {
+    implementation(projects.business.appLock)
     implementation(projects.business.entries)
     implementation(projects.features.imports.shared)
 }

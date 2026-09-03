@@ -18,8 +18,6 @@
 
 package proton.android.authenticator.app.ui
 
-import android.app.ComponentCaller
-import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -37,16 +35,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.launch
 import proton.android.authenticator.app.handler.RequestReviewHandler
 import proton.android.authenticator.app.presentation.MainState
 import proton.android.authenticator.app.presentation.MainViewModel
 import proton.android.authenticator.business.applock.domain.AppLockState
 import proton.android.authenticator.business.settings.domain.SettingsAppLockType
-import proton.android.authenticator.features.shared.usecases.applock.UpdateAppLockStateUseCase
 import proton.android.authenticator.features.unlock.master.ui.UnlockMasterScreen
 import proton.android.authenticator.navigation.domain.commands.NavigationCommand
 import proton.android.authenticator.navigation.domain.commands.NavigationCommandHandler
@@ -64,9 +59,6 @@ internal class MainActivity : FragmentActivity() {
 
     @Inject
     internal lateinit var navigationNavigator: NavigationNavigator
-
-    @Inject
-    internal lateinit var updateAppLockStateUseCase: UpdateAppLockStateUseCase
 
     @Inject
     internal lateinit var requestReviewHandler: RequestReviewHandler
@@ -148,19 +140,6 @@ internal class MainActivity : FragmentActivity() {
                     }
                 }
             }
-        }
-    }
-
-    override fun onActivityResult(
-        requestCode: Int,
-        resultCode: Int,
-        data: Intent?,
-        caller: ComponentCaller
-    ) {
-        lifecycleScope.launch {
-            updateAppLockStateUseCase(state = AppLockState.AuthNotRequired)
-
-            super.onActivityResult(requestCode, resultCode, data, caller)
         }
     }
 

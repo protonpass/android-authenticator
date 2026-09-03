@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import proton.android.authenticator.business.applock.domain.AuthOverrideState
 import proton.android.authenticator.business.backups.domain.BackupFrequencyType
 import proton.android.authenticator.features.backups.master.R
 import proton.android.authenticator.features.shared.entries.presentation.EntryModel
@@ -53,7 +54,8 @@ internal class BackupsMasterViewModel @Inject constructor(
     private val generateBackupUseCase: GenerateBackupUseCase,
     private val updateBackupUseCase: UpdateBackupUseCase,
     private val validateBackupDirectoryUseCase: ValidateBackupDirectoryUseCase,
-    private val dispatchSnackbarEventUseCase: DispatchSnackbarEventUseCase
+    private val dispatchSnackbarEventUseCase: DispatchSnackbarEventUseCase,
+    private val authOverrideState: AuthOverrideState
 ) : ViewModel() {
 
     private val backupModel: BackupMasterModel
@@ -89,8 +91,14 @@ internal class BackupsMasterViewModel @Inject constructor(
         ).also(::updateBackup)
     }
 
-    internal fun onFolderPicked(uri: Uri) {
-        if (backupModel.directoryUri == uri) {
+    internal fun onFolderPickerLaunching() {
+        authOverrideState.setOverride(enabled = true)
+    }
+
+    internal fun onFolderPicked(uri: Uri?) {
+        authOverrideState.setOverride(enabled = false)
+
+        if (uri == null || backupModel.directoryUri == uri) {
             AuthenticatorLogger.i(TAG, "Backup folder selection aborted by user")
             return
         }

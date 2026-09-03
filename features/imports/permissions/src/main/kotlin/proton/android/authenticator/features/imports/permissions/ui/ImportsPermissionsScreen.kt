@@ -41,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import proton.android.authenticator.features.imports.permissions.presentation.ImportsPermissionsEvent
 import proton.android.authenticator.features.imports.permissions.presentation.ImportsPermissionsViewModel
 import proton.android.authenticator.shared.common.domain.models.MimeType
+import proton.android.authenticator.shared.common.logs.AuthenticatorLogger
 import proton.android.authenticator.shared.ui.R
 import proton.android.authenticator.shared.ui.domain.components.bars.SmallTopBar
 import proton.android.authenticator.shared.ui.domain.models.UiIcon
@@ -134,15 +135,26 @@ fun ImportsPermissionsScreen(
                 .padding(paddingValues = innerPaddingValues),
             onOpenAppSettingsClick = onOpenAppSettingsClick,
             onImportFromGalleryClick = {
-                Intent(Intent.ACTION_GET_CONTENT)
-                    .apply {
-                        type = MimeType.All.value
-                        addCategory(Intent.CATEGORY_OPENABLE)
-                        putExtra(Intent.EXTRA_ALLOW_MULTIPLE, state.isMultiSelectionAllowed)
-                        putExtra(Intent.EXTRA_MIME_TYPES, state.mimeTypes.toTypedArray())
-                    }
-                    .also(launcher::launch)
+                onFilePickerLaunching()
+
+                runCatching {
+                    Intent(Intent.ACTION_GET_CONTENT)
+                        .apply {
+                            type = MimeType.All.value
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, state.isMultiSelectionAllowed)
+                            putExtra(Intent.EXTRA_MIME_TYPES, state.mimeTypes.toTypedArray())
+                        }
+                        .also(launcher::launch)
+                }.onFailure { exception ->
+                    AuthenticatorLogger.w(TAG, exception)
+                    AuthenticatorLogger.w(TAG, "Failed to launch gallery picker")
+
+                    onFilesPicked(emptyList())
+                }
             }
         )
     }
 }
+
+private const val TAG = "ImportsPermissionsScreen"

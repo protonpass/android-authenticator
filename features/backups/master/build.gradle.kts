@@ -16,6 +16,7 @@ dependencies {
     implementation(libs.core.crypto)
     implementation(libs.core.utilKotlin)
 
+    implementation(projects.business.appLock)
     implementation(projects.business.backups)
     implementation(projects.business.entries)
 }

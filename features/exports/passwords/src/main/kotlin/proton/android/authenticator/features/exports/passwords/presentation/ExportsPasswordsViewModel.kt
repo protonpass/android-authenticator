@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import proton.android.authenticator.business.applock.domain.AuthOverrideState
 import proton.android.authenticator.business.entries.application.exportall.ExportEntriesReason
 import proton.android.authenticator.features.exports.passwords.usecases.ExportEntriesUseCase
 import proton.android.authenticator.shared.common.logs.AuthenticatorLogger
@@ -40,7 +41,8 @@ import javax.inject.Inject
 @HiltViewModel
 internal class ExportsPasswordsViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
-    private val exportEntriesUseCase: ExportEntriesUseCase
+    private val exportEntriesUseCase: ExportEntriesUseCase,
+    private val authOverrideState: AuthOverrideState
 ) : ViewModel() {
 
     private val passwordState = mutableStateOf<String?>(value = null)
@@ -66,7 +68,13 @@ internal class ExportsPasswordsViewModel @Inject constructor(
         eventFlow.compareAndSet(expect = event, update = ExportsPasswordsEvent.Idle)
     }
 
+    internal fun onFilePickerLaunching() {
+        authOverrideState.setOverride(enabled = true)
+    }
+
     internal fun onExportEntries(uri: Uri?, password: String) {
+        authOverrideState.setOverride(enabled = false)
+
         if (uri == null) {
             AuthenticatorLogger.i(TAG, "Entries export aborted by user")
 

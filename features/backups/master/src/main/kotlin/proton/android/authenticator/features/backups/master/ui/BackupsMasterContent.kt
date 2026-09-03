@@ -66,7 +66,8 @@ import proton.android.authenticator.shared.common.logs.AuthenticatorLogger
 internal fun BackupsMasterContent(
     state: BackupsMasterState,
     onDisableBackup: () -> Unit,
-    onFolderPicked: (Uri) -> Unit,
+    onFolderPickerLaunching: () -> Unit,
+    onFolderPicked: (Uri?) -> Unit,
     onFrequencyChange: (BackupFrequencyType) -> Unit,
     onBackupNowClick: (List<EntryModel>) -> Unit,
     modifier: Modifier = Modifier
@@ -77,20 +78,23 @@ internal fun BackupsMasterContent(
     val folderLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree()
     ) { uri: Uri? ->
-        uri?.let { folderUri ->
+        uri?.also { folderUri ->
             context.contentResolver
                 .takePersistableUriPermission(
                     folderUri,
                     Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                 )
-                .also { onFolderPicked(folderUri) }
         }
+        onFolderPicked(uri)
     }
 
     val launchFolderPicker = {
+        onFolderPickerLaunching()
+
         runCatching {
             folderLauncher.launch(backupModel.directoryUri)
         }.onFailure { exception ->
+            onFolderPicked(null)
             AuthenticatorLogger.w(TAG, exception)
             AuthenticatorLogger.w(TAG, "Failed to launch document tree picker")
         }
@@ -236,6 +240,7 @@ fun BackupsMasterContentPreview(@PreviewParameter(ThemePreviewProvider::class) i
         BackupsMasterContent(
             state = BackupsMasterState.Initial,
             onDisableBackup = {},
+            onFolderPickerLaunching = {},
             onFolderPicked = {},
             onFrequencyChange = {},
             onBackupNowClick = {}

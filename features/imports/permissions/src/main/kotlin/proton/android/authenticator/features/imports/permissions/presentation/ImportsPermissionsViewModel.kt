@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import proton.android.authenticator.business.applock.domain.AuthOverrideState
 import proton.android.authenticator.business.entries.domain.EntryImportType
 import proton.android.authenticator.features.imports.shared.usecases.ImportEntriesUseCase
 import proton.android.authenticator.shared.common.logs.AuthenticatorLogger
@@ -39,7 +40,8 @@ import javax.inject.Inject
 @[HiltViewModel OptIn(ExperimentalCoroutinesApi::class)]
 class ImportsPermissionsViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val importEntriesUseCase: ImportEntriesUseCase
+    private val importEntriesUseCase: ImportEntriesUseCase,
+    private val authOverrideState: AuthOverrideState
 ) : ViewModel() {
 
     private val importType = requireNotNull<Int>(savedStateHandle[ARGS_IMPORT_TYPE])
@@ -69,7 +71,13 @@ class ImportsPermissionsViewModel @Inject constructor(
         eventFlow.compareAndSet(expect = event, update = ImportsPermissionsEvent.Idle)
     }
 
+    internal fun onFilePickerLaunching() {
+        authOverrideState.setOverride(enabled = true)
+    }
+
     internal fun onFilesPicked(uris: List<Uri>) {
+        authOverrideState.setOverride(enabled = false)
+
         if (uris.isEmpty()) {
             AuthenticatorLogger.i(TAG, "Import canceled: no files selected")
 

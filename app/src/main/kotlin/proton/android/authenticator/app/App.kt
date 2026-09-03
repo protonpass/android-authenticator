@@ -39,6 +39,7 @@ import proton.android.authenticator.app.initializers.SyncPeriodicWorkInitializer
 import proton.android.authenticator.app.initializers.SyncWorkInitializer
 import proton.android.authenticator.app.logging.AuthenticatorExceptionHandler
 import proton.android.authenticator.business.applock.domain.AppLockState
+import proton.android.authenticator.business.applock.domain.AuthOverrideState
 import proton.android.authenticator.business.shared.telemetry.AuthenticatorTelemetryEvent
 import proton.android.authenticator.business.shared.telemetry.AuthenticatorTelemetryManager
 import proton.android.authenticator.features.shared.usecases.applock.UpdateAppLockStateUseCase
@@ -58,6 +59,9 @@ internal class App : Application(), Configuration.Provider, ImageLoaderFactory {
 
     @Inject
     internal lateinit var updateAppLockStateUseCase: UpdateAppLockStateUseCase
+
+    @Inject
+    internal lateinit var authOverrideState: AuthOverrideState
 
     @Inject
     internal lateinit var telemetryManager: AuthenticatorTelemetryManager
@@ -89,7 +93,9 @@ internal class App : Application(), Configuration.Provider, ImageLoaderFactory {
         AppLifecycleObserver(
             onForeground = {
                 ProcessLifecycleOwner.get().lifecycleScope.launch {
-                    updateAppLockStateUseCase(state = AppLockState.AuthRequired)
+                    if (!authOverrideState.consumeOverride()) {
+                        updateAppLockStateUseCase(state = AppLockState.AuthRequired)
+                    }
                     // spec: open_app counts both cold launches and background returns
                     telemetryManager.sendEvent(AuthenticatorTelemetryEvent.OpenApp)
                 }

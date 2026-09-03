@@ -66,6 +66,7 @@ fun BackupsMasterScreen(
         onBackupPassword = onBackupPassword,
         onConsumeEvent = ::onConsumeEvent,
         onDisableBackup = ::onDisableBackup,
+        onFolderPickerLaunching = ::onFolderPickerLaunching,
         onFolderPicked = ::onFolderPicked,
         onUpdateFrequencyType = ::onUpdateFrequencyType,
         onCreateBackup = ::onCreateBackup
@@ -81,7 +82,8 @@ private fun InternalBackupsMasterScreen(
     onBackupPassword: (String) -> Unit,
     onConsumeEvent: (BackupMasterEvent) -> Unit,
     onDisableBackup: () -> Unit,
-    onFolderPicked: (Uri) -> Unit,
+    onFolderPickerLaunching: () -> Unit,
+    onFolderPicked: (Uri?) -> Unit,
     onUpdateFrequencyType: (BackupFrequencyType) -> Unit,
     onCreateBackup: (List<EntryModel>) -> Unit
 ) {
@@ -115,6 +117,7 @@ private fun InternalBackupsMasterScreen(
                 .padding(horizontal = ThemePadding.Medium),
             state = state,
             onDisableBackup = onDisableBackup,
+            onFolderPickerLaunching = onFolderPickerLaunching,
             onFolderPicked = onFolderPicked,
             onFrequencyChange = onUpdateFrequencyType,
             onBackupNowClick = onCreateBackup
@@ -134,6 +137,7 @@ fun BackupsMasterScreenPreview(@PreviewParameter(ThemePreviewProvider::class) is
             onBackupPassword = {},
             onConsumeEvent = {},
             onDisableBackup = {},
+            onFolderPickerLaunching = {},
             onFolderPicked = {},
             onUpdateFrequencyType = {},
             onCreateBackup = {}
@@ -163,6 +167,7 @@ fun BackupsMasterScreenPreviewToggleOn(@PreviewParameter(ThemePreviewProvider::c
             onBackupPassword = {},
             onConsumeEvent = {},
             onDisableBackup = {},
+            onFolderPickerLaunching = {},
             onFolderPicked = {},
             onUpdateFrequencyType = {},
             onCreateBackup = {}

@@ -19,5 +19,6 @@ dependencies {
     implementation(libs.core.utilKotlin)
     implementation(libs.zxing.core)
 
+    implementation(projects.business.appLock)
     implementation(projects.business.entries)
 }

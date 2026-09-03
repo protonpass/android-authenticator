@@ -13,5 +13,6 @@ androidComponents {
 }
 
 dependencies {
+    implementation(projects.business.appLock)
     implementation(projects.business.entries)
 }

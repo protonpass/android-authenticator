@@ -28,7 +28,11 @@ import proton.android.authenticator.business.applock.application.find.FindAppLoc
 import proton.android.authenticator.business.applock.application.update.UpdateAppLockStateCommand
 import proton.android.authenticator.business.applock.application.update.UpdateAppLockStateCommandHandler
 import proton.android.authenticator.business.applock.domain.AppLockRepository
+import proton.android.authenticator.business.applock.domain.AuthOverrideState
+import proton.android.authenticator.business.applock.domain.ElapsedTimeProvider
 import proton.android.authenticator.business.applock.infrastructure.AppLockRepositoryImpl
+import proton.android.authenticator.business.applock.infrastructure.AuthOverrideStateImpl
+import proton.android.authenticator.business.applock.infrastructure.ElapsedTimeProviderImpl
 import proton.android.authenticator.shared.common.di.CommandHandlerKey
 import proton.android.authenticator.shared.common.di.QueryHandlerKey
 import proton.android.authenticator.shared.common.domain.infrastructure.commands.CommandHandler
@@ -48,5 +52,11 @@ internal abstract class BusinessAppLockModule {
 
     @[Binds Singleton]
     internal abstract fun bindAppLockRepository(impl: AppLockRepositoryImpl): AppLockRepository
+
+    @[Binds Singleton]
+    internal abstract fun bindAuthOverrideState(impl: AuthOverrideStateImpl): AuthOverrideState
+
+    @[Binds Singleton]
+    internal abstract fun bindElapsedTimeProvider(impl: ElapsedTimeProviderImpl): ElapsedTimeProvider
 
 }

@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import proton.android.authenticator.business.applock.domain.AuthOverrideState
 import proton.android.authenticator.features.home.scan.usecases.CreateEntryUseCase
 import proton.android.authenticator.features.home.scan.usecases.ScanEntryQrUseCase
 import javax.inject.Inject
@@ -36,7 +37,8 @@ import javax.inject.Inject
 @HiltViewModel
 internal class HomeScanViewModel @Inject constructor(
     private val createEntryUseCase: CreateEntryUseCase,
-    private val scanEntryQrUseCase: ScanEntryQrUseCase
+    private val scanEntryQrUseCase: ScanEntryQrUseCase,
+    private val authOverrideState: AuthOverrideState
 ) : ViewModel() {
 
     private val hasCameraPermissionFlow = MutableStateFlow<Boolean?>(value = null)
@@ -72,7 +74,13 @@ internal class HomeScanViewModel @Inject constructor(
         }
     }
 
+    internal fun onGalleryPickerLaunching() {
+        authOverrideState.setOverride(enabled = true)
+    }
+
     internal fun onScanEntryQr(uri: Uri?) {
+        authOverrideState.setOverride(enabled = false)
+
         if (uri == null) return
 
         viewModelScope.launch {

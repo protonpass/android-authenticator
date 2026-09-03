@@ -30,6 +30,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import proton.android.authenticator.features.exports.passwords.presentation.ExportsPasswordsEvent
 import proton.android.authenticator.features.exports.passwords.presentation.ExportsPasswordsViewModel
+import proton.android.authenticator.shared.common.logs.AuthenticatorLogger
 import proton.android.authenticator.shared.ui.domain.components.bars.SmallTopBar
 import proton.android.authenticator.shared.ui.domain.models.UiIcon
 import proton.android.authenticator.shared.ui.domain.modifiers.backgroundScreenGradient
@@ -55,7 +56,16 @@ fun ExportsPasswordsScreen(
             ExportsPasswordsEvent.Idle -> Unit
 
             is ExportsPasswordsEvent.OnEntriesExportStarted -> {
-                launcher.launch(event.fileName)
+                onFilePickerLaunching()
+
+                runCatching {
+                    launcher.launch(event.fileName)
+                }.onFailure { exception ->
+                    AuthenticatorLogger.w(TAG, exception)
+                    AuthenticatorLogger.w(TAG, "Failed to launch export file picker")
+
+                    onExportEntries(uri = null, password = state.password)
+                }
             }
 
             is ExportsPasswordsEvent.OnEntriesExportError -> {
@@ -98,3 +108,5 @@ fun ExportsPasswordsScreen(
         )
     }
 }
+
+private const val TAG = "ExportsPasswordsScreen"

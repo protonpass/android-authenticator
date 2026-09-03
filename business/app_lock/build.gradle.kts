@@ -11,3 +11,7 @@ androidComponents {
         variant.enableAndroidTest = false
     }
 }
+
+dependencies {
+    testImplementation(libs.junit)
+}

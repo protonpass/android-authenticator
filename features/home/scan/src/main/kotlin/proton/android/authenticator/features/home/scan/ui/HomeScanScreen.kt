@@ -80,11 +80,15 @@ fun HomeScanScreen(
                     onCloseClick = onCloseClick,
                     onEnterManuallyClick = onManualEntryClick,
                     onOpenGalleryClick = {
+                        onGalleryPickerLaunching()
+
                         try {
                             launcher.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
                         } catch (error: ActivityNotFoundException) {
                             AuthenticatorLogger.w(TAG, "Cannot open gallery picker")
                             AuthenticatorLogger.w(TAG, error)
+
+                            onScanEntryQr(null)
                         }
                     }
                 )
