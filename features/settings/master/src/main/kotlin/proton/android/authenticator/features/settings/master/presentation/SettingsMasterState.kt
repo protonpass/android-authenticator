@@ -59,6 +59,7 @@ internal sealed interface SettingsMasterState {
         internal val settingsModel: SettingsMasterSettingsModel = SettingsMasterSettingsModel(
             isSyncEnabled = settings.isSyncEnabled,
             isHideCodesEnabled = settings.isHideCodesEnabled,
+            isScreenshotsAllowed = settings.isScreenshotsAllowed,
             appLockType = settings.appLockType,
             isCodeChangeAnimationEnabled = settings.isCodeChangeAnimationEnabled,
             themeType = settings.themeType,

@@ -33,6 +33,7 @@ import proton.android.authenticator.shared.ui.domain.components.menus.FormDropdo
 import proton.android.authenticator.shared.ui.domain.components.menus.FormRevealMenu
 import proton.android.authenticator.shared.ui.domain.components.tabs.FormTab
 import proton.android.authenticator.shared.ui.domain.components.textfields.FormPlainTextField
+import proton.android.authenticator.shared.ui.domain.components.textfields.FormSecretTextField
 import proton.android.authenticator.shared.ui.domain.theme.ThemePadding
 
 @Composable
@@ -62,7 +63,7 @@ internal fun HomeManualTotpForm(
             onValueChange = onTitleChange
         )
 
-        FormPlainTextField(
+        FormSecretTextField(
             modifier = Modifier.fillMaxWidth(),
             value = secret,
             label = stringResource(id = R.string.home_manual_form_secret_label),

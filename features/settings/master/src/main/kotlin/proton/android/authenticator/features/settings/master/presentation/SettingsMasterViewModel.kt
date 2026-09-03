@@ -297,6 +297,14 @@ internal class SettingsMasterViewModel @Inject constructor(
             .also(::updateSettings)
     }
 
+    internal fun onUpdateIsScreenshotsAllowed(
+        settingsModel: SettingsMasterSettingsModel,
+        newIsScreenshotsAllowed: Boolean
+    ) {
+        settingsModel.copy(isScreenshotsAllowed = newIsScreenshotsAllowed)
+            .also(::updateSettings)
+    }
+
     private fun updateSettings(newSettingsModel: SettingsMasterSettingsModel) {
         viewModelScope.launch {
             updateSettingsUseCase(newSettingsModel.asSettings()).also { answer ->

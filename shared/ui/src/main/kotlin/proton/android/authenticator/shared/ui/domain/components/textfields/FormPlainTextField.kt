@@ -18,23 +18,13 @@
 
 package proton.android.authenticator.shared.ui.domain.components.textfields
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import proton.android.authenticator.shared.ui.R
 import proton.android.authenticator.shared.ui.domain.theme.Theme
-import proton.android.authenticator.shared.ui.domain.theme.ThemeRadius
-import proton.android.authenticator.shared.ui.domain.theme.ThemeThickness
 
 @Composable
 fun FormPlainTextField(
@@ -48,25 +38,15 @@ fun FormPlainTextField(
     isSingleLine: Boolean = true,
     enableQuickClear: Boolean = true
 ) {
-    TextField(
-        modifier = modifier
-            .border(
-                shape = RoundedCornerShape(size = ThemeRadius.MediumSmall),
-                width = ThemeThickness.Small,
-                color = Theme.colorScheme.inputBorder
-            ),
+    FormTextField(
         value = value,
+        label = label,
+        placeholder = placeholder,
         onValueChange = onValueChange,
-        label = {
-            if (isRequired) {
-                Text(text = "$label (${stringResource(id = R.string.action_required)})")
-            } else {
-                Text(text = label)
-            }
-        },
-        placeholder = {
-            Text(text = placeholder)
-        },
+        modifier = modifier,
+        isError = isError,
+        isRequired = isRequired,
+        isSingleLine = isSingleLine,
         trailingIcon = {
             if (enableQuickClear && value.isNotEmpty()) {
                 Icon(
@@ -77,32 +57,6 @@ fun FormPlainTextField(
                     tint = Theme.colorScheme.textWeak
                 )
             }
-        },
-        isError = isError,
-        singleLine = isSingleLine,
-        shape = RoundedCornerShape(size = ThemeRadius.MediumSmall),
-        textStyle = Theme.typography.body1Regular,
-        colors = TextFieldDefaults.colors(
-            errorTextColor = Theme.colorScheme.signalError,
-            errorLabelColor = Theme.colorScheme.signalError,
-            errorContainerColor = Theme.colorScheme.inputBackground,
-            errorIndicatorColor = Color.Transparent,
-            focusedTextColor = Theme.colorScheme.textNorm,
-            unfocusedTextColor = Theme.colorScheme.textNorm,
-            focusedLabelColor = Theme.colorScheme.textNorm,
-            unfocusedLabelColor = Theme.colorScheme.textNorm,
-            focusedPlaceholderColor = Theme.colorScheme.textWeak,
-            unfocusedPlaceholderColor = Theme.colorScheme.textWeak,
-            focusedContainerColor = Theme.colorScheme.inputBackground,
-            unfocusedContainerColor = Theme.colorScheme.inputBackground,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-            disabledIndicatorColor = Color.Transparent,
-            cursorColor = Theme.colorScheme.accent,
-            selectionColors = TextSelectionColors(
-                handleColor = Theme.colorScheme.accent,
-                backgroundColor = Theme.colorScheme.accent.copy(alpha = 0.4F)
-            )
-        )
+        }
     )
 }

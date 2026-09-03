@@ -31,6 +31,7 @@ import proton.android.authenticator.features.home.manual.R
 import proton.android.authenticator.features.home.manual.presentation.HomeManualFormModel
 import proton.android.authenticator.shared.ui.domain.components.tabs.FormTab
 import proton.android.authenticator.shared.ui.domain.components.textfields.FormPlainTextField
+import proton.android.authenticator.shared.ui.domain.components.textfields.FormSecretTextField
 import proton.android.authenticator.shared.ui.domain.theme.ThemePadding
 import proton.android.authenticator.shared.ui.domain.theme.ThemeSpacing
 
@@ -56,7 +57,7 @@ internal fun HomeManualSteamForm(
             onValueChange = onTitleChange
         )
 
-        FormPlainTextField(
+        FormSecretTextField(
             modifier = Modifier.fillMaxWidth(),
             value = secret,
             label = stringResource(id = R.string.home_manual_form_secret_label),

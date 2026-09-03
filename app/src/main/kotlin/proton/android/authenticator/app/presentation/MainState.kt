@@ -49,6 +49,8 @@ internal sealed interface MainState {
             SettingsAppLockType.Biometric -> true
         }
 
+        internal val isScreenshotsAllowed: Boolean = settings.isScreenshotsAllowed
+
         internal val isFirstRun: Boolean = settings.isFirstRun
 
         internal val installationTime: Long? = settings.installationTime

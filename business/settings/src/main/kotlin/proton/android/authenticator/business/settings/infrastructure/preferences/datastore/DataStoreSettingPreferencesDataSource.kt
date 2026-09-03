@@ -48,6 +48,7 @@ internal class DataStoreSettingPreferencesDataSource @Inject constructor(
                 isSyncEnabled = settingsPreferences.isSyncEnabled,
                 appLockType = settingsPreferences.appLockType.toDomain(),
                 isHideCodesEnabled = settingsPreferences.isHideCodesEnabled,
+                isScreenshotsAllowed = settingsPreferences.isScreenshotsAllowed,
                 themeType = settingsPreferences.themeType.toDomain(),
                 searchBarType = settingsPreferences.searchBarType.toDomain(),
                 digitType = settingsPreferences.digitType.toDomain(),
@@ -67,6 +68,7 @@ internal class DataStoreSettingPreferencesDataSource @Inject constructor(
                 .setIsSyncEnabled(settings.isSyncEnabled)
                 .setAppLockType(settings.appLockType.toPreferences())
                 .setIsHideCodesEnabled(settings.isHideCodesEnabled)
+                .setIsScreenshotsAllowed(settings.isScreenshotsAllowed)
                 .setThemeType(settings.themeType.toPreferences())
                 .setSearchBarType(settings.searchBarType.toPreferences())
                 .setDigitType(settings.digitType.toPreferences())

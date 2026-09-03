@@ -116,6 +116,7 @@ fun SettingsMasterScreen(
                     onSyncChange = ::onUpdateIsSyncEnabled,
                     onAppLockTypeChange = ::onUpdateAppLockType,
                     onTapToRevealChange = ::onUpdateIsTapToRevealEnabled,
+                    onAllowScreenshotsChange = ::onUpdateIsScreenshotsAllowed,
                     onThemeTypeChange = ::onUpdateThemeType,
                     onSearchBarTypeChange = ::onUpdateSearchBarType,
                     onDigitTypeChange = ::onUpdateDigitType,

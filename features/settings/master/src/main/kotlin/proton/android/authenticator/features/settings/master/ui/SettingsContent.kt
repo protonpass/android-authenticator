@@ -59,6 +59,7 @@ internal fun SettingsContent(
     onSyncChange: (SettingsMasterSettingsModel, Boolean) -> Unit,
     onAppLockTypeChange: (SettingsMasterSettingsModel, SettingsAppLockType, Context) -> Unit,
     onTapToRevealChange: (SettingsMasterSettingsModel, Boolean) -> Unit,
+    onAllowScreenshotsChange: (SettingsMasterSettingsModel, Boolean) -> Unit,
     onThemeTypeChange: (SettingsMasterSettingsModel, SettingsThemeType) -> Unit,
     onSearchBarTypeChange: (SettingsMasterSettingsModel, SettingsSearchBarType) -> Unit,
     onDigitTypeChange: (SettingsMasterSettingsModel, SettingsDigitType) -> Unit,
@@ -139,6 +140,15 @@ internal fun SettingsContent(
                         isChecked = settingsModel.isHideCodesEnabled,
                         onCheckedChange = { isCodeHidden ->
                             onTapToRevealChange(settingsModel, isCodeHidden)
+                        }
+                    )
+                },
+                {
+                    ToggleRow(
+                        titleText = UiText.Resource(id = R.string.settings_security_title_allow_screenshots),
+                        isChecked = settingsModel.isScreenshotsAllowed,
+                        onCheckedChange = { isScreenshotsAllowed ->
+                            onAllowScreenshotsChange(settingsModel, isScreenshotsAllowed)
                         }
                     )
                 }

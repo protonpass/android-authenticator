@@ -22,6 +22,7 @@ import android.app.ComponentCaller
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -30,6 +31,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.fadeOut
 import androidx.compose.material.navigation.rememberBottomSheetNavigator
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
@@ -81,6 +83,8 @@ internal class MainActivity : FragmentActivity() {
 
         viewModel.onRegisterOrchestrators(context = this)
 
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+
         enableEdgeToEdge()
 
         setContent {
@@ -93,7 +97,7 @@ internal class MainActivity : FragmentActivity() {
                     val context = LocalContext.current
                     val bottomSheetNavigator = rememberBottomSheetNavigator()
                     val navController = rememberNavController(bottomSheetNavigator)
-                    setSecureMode(isSecure = currentState.isBiometricLockEnabled)
+                    SideEffect { setSecureMode(isSecure = !currentState.isScreenshotsAllowed) }
 
                     val isDarkTheme = isDarkTheme(currentState.themeType)
                     setStatusBarTheme(isDarkTheme)
@@ -172,6 +176,12 @@ internal class MainActivity : FragmentActivity() {
     }
 
     private fun setSecureMode(isSecure: Boolean) {
+        if (isSecure) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             setRecentsScreenshotEnabled(!isSecure)
         }
