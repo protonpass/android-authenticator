@@ -21,6 +21,7 @@ package proton.android.authenticator.features.exports.passwords.presentation
 import android.net.Uri
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshotFlow
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -37,14 +38,13 @@ import javax.inject.Inject
 
 @HiltViewModel
 internal class ExportsPasswordsViewModel @Inject constructor(
+    private val savedStateHandle: SavedStateHandle,
     private val exportEntriesUseCase: ExportEntriesUseCase
 ) : ViewModel() {
 
     private val passwordState = mutableStateOf<String?>(value = null)
 
     private val isPasswordVisibleFlow = MutableStateFlow(value = false)
-
-    private val shouldUsePasswordFlow = MutableStateFlow(value = false)
 
     private val eventFlow = MutableStateFlow<ExportsPasswordsEvent>(
         value = ExportsPasswordsEvent.Idle
@@ -69,13 +69,36 @@ internal class ExportsPasswordsViewModel @Inject constructor(
         if (uri == null) {
             AuthenticatorLogger.i(TAG, "Entries export aborted by user")
 
+            clearExportRequest()
+
             return
         }
+
+        // The export decision is kept in the saved state so that it survives process recreation while the
+        // system document picker is in the foreground. A missing decision, or a password protected export
+        // whose password did not survive, must never silently fall back to an unprotected export.
+        val shouldUsePassword = savedStateHandle.get<Boolean>(KEY_SHOULD_USE_PASSWORD)
+
+        if (shouldUsePassword == null) {
+            AuthenticatorLogger.w(TAG, "Entries export cancelled: no export choice found, failing closed")
+
+            return
+        }
+
+        if (shouldUsePassword && password.isBlank()) {
+            AuthenticatorLogger.w(TAG, "Entries export cancelled: password lost, asking the user again")
+
+            clearExportRequest()
+
+            return
+        }
+
+        clearExportRequest()
 
         viewModelScope.launch {
             exportEntriesUseCase(
                 uri = uri,
-                password = password.takeIf { shouldUsePasswordFlow.value }
+                password = password.takeIf { shouldUsePassword }
             ).fold(
                 onFailure = { reason ->
                     AuthenticatorLogger.w(TAG, "Entries export failed due to: $reason")
@@ -100,7 +123,7 @@ internal class ExportsPasswordsViewModel @Inject constructor(
     }
 
     private fun startEntriesExport(shouldUsePassword: Boolean) {
-        shouldUsePasswordFlow.update { shouldUsePassword }
+        savedStateHandle[KEY_SHOULD_USE_PASSWORD] = shouldUsePassword
 
         eventFlow.update {
             ExportsPasswordsEvent.OnEntriesExportStarted(fileName = ExportsPasswordsState.FILE_NAME)
@@ -115,9 +138,15 @@ internal class ExportsPasswordsViewModel @Inject constructor(
         isPasswordVisibleFlow.update { newIsVisible }
     }
 
+    private fun clearExportRequest() {
+        savedStateHandle.remove<Boolean>(KEY_SHOULD_USE_PASSWORD)
+    }
+
     private companion object {
 
         private const val TAG = "ExportsPasswordsViewModel"
+
+        private const val KEY_SHOULD_USE_PASSWORD = "shouldUsePassword"
 
     }
 
