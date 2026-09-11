@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="warning_undecryptable_entries">Some entries couldn\'t be decrypted</string>
+  <string name="warning_undecryptable_entries">Algumas entradas não puderam ser descriptografadas</string>
   <string name="action_dismiss">Dispensar</string>
 </resources>

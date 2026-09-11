@@ -27,6 +27,7 @@
   <string name="settings_security_title_lock_option_biometric">Biometrie</string>
   <string name="settings_security_title_lock_option_none">Keine</string>
   <string name="settings_security_title_hide_codes">Codes ausblenden</string>
+  <string name="settings_security_title_allow_screenshots">Bildschirmfotos erlauben</string>
   <string name="settings_security_lock_enable_title">Entsperren aktivieren</string>
   <string name="settings_security_lock_enable_subtitle">Der App-Zugriffsschutz wird aktiviert</string>
   <string name="settings_security_lock_disable_title">Entsperren deaktivieren</string>

@@ -29,6 +29,8 @@
   <string name="action_next">Далее</string>
   <string name="action_ok">ОК</string>
   <string name="action_required">Требуется</string>
+  <string name="action_show_secret">Show secret</string>
+  <string name="action_hide_secret">Hide secret</string>
   <string name="action_save">Сохранить</string>
   <string name="action_search">Поиск</string>
   <string name="action_share">Поделиться</string>

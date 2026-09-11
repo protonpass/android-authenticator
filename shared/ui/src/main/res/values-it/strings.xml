@@ -29,6 +29,8 @@
   <string name="action_next">Successivo</string>
   <string name="action_ok">Ok</string>
   <string name="action_required">Necessario</string>
+  <string name="action_show_secret">Mostra segreto</string>
+  <string name="action_hide_secret">Nascondi segreto</string>
   <string name="action_save">Salva</string>
   <string name="action_search">Cerca</string>
   <string name="action_share">Condividi</string>

@@ -27,6 +27,7 @@
   <string name="settings_security_title_lock_option_biometric">Биометрия</string>
   <string name="settings_security_title_lock_option_none">Нет</string>
   <string name="settings_security_title_hide_codes">Скрыть коды</string>
+  <string name="settings_security_title_allow_screenshots">Allow screenshots</string>
   <string name="settings_security_lock_enable_title">Включить разблокировку</string>
   <string name="settings_security_lock_enable_subtitle">Безопасность доступа к приложению будет включена</string>
   <string name="settings_security_lock_disable_title">Отключить разблокировку</string>

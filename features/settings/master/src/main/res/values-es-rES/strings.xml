@@ -27,6 +27,7 @@
   <string name="settings_security_title_lock_option_biometric">Biometría</string>
   <string name="settings_security_title_lock_option_none">Ninguna</string>
   <string name="settings_security_title_hide_codes">Ocultar códigos</string>
+  <string name="settings_security_title_allow_screenshots">Allow screenshots</string>
   <string name="settings_security_lock_enable_title">Activar Desbloqueo</string>
   <string name="settings_security_lock_enable_subtitle">La seguridad de acceso a la aplicación se activará</string>
   <string name="settings_security_lock_disable_title">Desactivar Desbloqueo</string>
@@ -65,10 +66,10 @@
   <string name="settings_discover_mail_description">Protege tu bandeja de entrada del spam, rastreadores y anuncios dirigidos.</string>
   <string name="settings_discover_calendar_description">Organiza tu agenda y mantén tus planes para ti.</string>
   <string name="settings_discover_drive_description">Dale a tus fotos y archivos más preciados el hogar seguro que se merecen.</string>
-  <string name="settings_spread_the_word_section">Spread the word</string>
-  <string name="settings_spread_the_word_title_tell_a_friend">Tell a friend</string>
-  <string name="settings_spread_the_word_title_rate">Rate Proton Authenticator</string>
-  <string name="settings_spread_the_word_share_message">I\'m using Proton Authenticator for secure two-factor authentication. Try it: https://proton.me/authenticator/download</string>
+  <string name="settings_spread_the_word_section">Corre la voz</string>
+  <string name="settings_spread_the_word_title_tell_a_friend">Cuéntaselo a un amigo</string>
+  <string name="settings_spread_the_word_title_rate">Valora Proton Authenticator</string>
+  <string name="settings_spread_the_word_share_message">Uso Proton Authenticator para la autenticación de dos factores segura. Pruébalo: https://proton.me/authenticator/download</string>
   <string name="settings_app_version" comment="The placeholder will be replaced with the app version number. (e.g. Version 1.0.0)">Versión %1$s</string>
   <string name="settings_snackbar_message_anonymous_data_sharing_error">Se ha producido un error al actualizar el intercambio de datos anónimos.</string>
   <string name="settings_snackbar_message_biometric_error">Hubo un error al autenticar la biometría</string>

@@ -27,6 +27,7 @@
   <string name="settings_security_title_lock_option_biometric">Biometrie</string>
   <string name="settings_security_title_lock_option_none">Geen</string>
   <string name="settings_security_title_hide_codes">Codes verbergen</string>
+  <string name="settings_security_title_allow_screenshots">Screenshots toestaan</string>
   <string name="settings_security_lock_enable_title">Ontgrendelen inschakelen</string>
   <string name="settings_security_lock_enable_subtitle">Apptoegangsbeveiliging wordt ingeschakeld</string>
   <string name="settings_security_lock_disable_title">Ontgrendelen uitschakelen</string>

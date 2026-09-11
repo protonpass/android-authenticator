@@ -27,6 +27,7 @@
   <string name="settings_security_title_lock_option_biometric">Biometria</string>
   <string name="settings_security_title_lock_option_none">Brak</string>
   <string name="settings_security_title_hide_codes">Ukryj kody</string>
+  <string name="settings_security_title_allow_screenshots">Allow screenshots</string>
   <string name="settings_security_lock_enable_title">Włącz odblokowanie</string>
   <string name="settings_security_lock_enable_subtitle">Zabezpieczenia dostępu do aplikacji zostaną włączone</string>
   <string name="settings_security_lock_disable_title">Wyłącz odblokowanie</string>
