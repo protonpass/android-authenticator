@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import proton.android.authenticator.business.entries.application.exportall.ExportEntriesReason
 import proton.android.authenticator.features.exports.passwords.usecases.ExportEntriesUseCase
 import proton.android.authenticator.shared.common.logs.AuthenticatorLogger
 import javax.inject.Inject
@@ -82,6 +83,8 @@ internal class ExportsPasswordsViewModel @Inject constructor(
         if (shouldUsePassword == null) {
             AuthenticatorLogger.w(TAG, "Entries export cancelled: no export choice found, failing closed")
 
+            emitExportChoiceLostError()
+
             return
         }
 
@@ -89,6 +92,8 @@ internal class ExportsPasswordsViewModel @Inject constructor(
             AuthenticatorLogger.w(TAG, "Entries export cancelled: password lost, asking the user again")
 
             clearExportRequest()
+
+            emitExportChoiceLostError()
 
             return
         }
@@ -140,6 +145,12 @@ internal class ExportsPasswordsViewModel @Inject constructor(
 
     private fun clearExportRequest() {
         savedStateHandle.remove<Boolean>(KEY_SHOULD_USE_PASSWORD)
+    }
+
+    private fun emitExportChoiceLostError() {
+        eventFlow.update {
+            ExportsPasswordsEvent.OnEntriesExportError(errorReason = ExportEntriesReason.ExportChoiceLost.ordinal)
+        }
     }
 
     private companion object {

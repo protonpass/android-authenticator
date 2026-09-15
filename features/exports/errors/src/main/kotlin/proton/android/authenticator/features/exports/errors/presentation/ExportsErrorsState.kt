@@ -28,6 +28,7 @@ internal class ExportsErrorsState private constructor(private val errorReason: E
 
     internal val errorText: UiText = when (errorReason) {
         ExportEntriesReason.InvalidEntries -> R.string.exports_error_dialog_message_error
+        ExportEntriesReason.ExportChoiceLost -> R.string.exports_error_dialog_message_choice_lost
     }.let(UiText::Resource)
 
     internal companion object {
