@@ -19,4 +19,5 @@
 <resources>
   <string name="exports_error_dialog_title">Dışa aktarılamadı</string>
   <string name="exports_error_dialog_message_error">Dışa aktarma sırasında bir sorun çıktı.</string>
+  <string name="exports_error_dialog_message_choice_lost">Dışa aktarma işleminiz iptal edildi. Lütfen yeniden deneyin.</string>
 </resources>

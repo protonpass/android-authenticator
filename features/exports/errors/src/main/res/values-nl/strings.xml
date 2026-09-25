@@ -19,4 +19,5 @@
 <resources>
   <string name="exports_error_dialog_title">Exporteren mislukt</string>
   <string name="exports_error_dialog_message_error">Er is een fout opgetreden tijdens het exporteren.</string>
+  <string name="exports_error_dialog_message_choice_lost">Your export was cancelled. Please try again.</string>
 </resources>

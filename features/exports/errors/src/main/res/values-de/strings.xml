@@ -19,4 +19,5 @@
 <resources>
   <string name="exports_error_dialog_title">Export fehlgeschlagen</string>
   <string name="exports_error_dialog_message_error">Beim Export ist ein Fehler aufgetreten.</string>
+  <string name="exports_error_dialog_message_choice_lost">Der Exportvorgang wurde abgebrochen. Bitte erneut versuchen.</string>
 </resources>

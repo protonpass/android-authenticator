@@ -19,4 +19,5 @@
 <resources>
   <string name="exports_error_dialog_title">L\'exportation n\'a pas abouti.</string>
   <string name="exports_error_dialog_message_error">Une erreur est survenue lors de l’exportation.</string>
+  <string name="exports_error_dialog_message_choice_lost">L\'export a été annulé. Merci de réessayer.</string>
 </resources>

@@ -19,4 +19,5 @@
 <resources>
   <string name="exports_error_dialog_title">Error al exportar</string>
   <string name="exports_error_dialog_message_error">Hubo un error durante la exportación.</string>
+  <string name="exports_error_dialog_message_choice_lost">Your export was cancelled. Please try again.</string>
 </resources>
