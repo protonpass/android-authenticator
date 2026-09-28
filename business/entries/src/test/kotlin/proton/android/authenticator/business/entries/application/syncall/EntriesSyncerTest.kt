@@ -192,6 +192,16 @@ internal class EntriesSyncerTest {
         }
     }
 
+    @Test
+    fun `remote sort is skipped when there are no entries to order`() = runTest {
+        coEvery { api.fetchAll(any(), any()) } returns FetchEntriesResult(emptyList())
+        every { syncOperationChecker.calculateOperations(any(), any()) } returns emptyList()
+
+        syncer.sync(userId = "user-id", keys = listOf(fakeSyncKey), entries = emptyList())
+
+        coVerify(exactly = 0) { api.sortAll(any(), any(), any()) }
+    }
+
     private fun syncEntry(
         id: String,
         position: Int,

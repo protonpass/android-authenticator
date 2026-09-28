@@ -57,6 +57,25 @@ internal data class SortEntriesRequestDto(
     internal val entryIds: List<String>
 )
 
+// The API rejects collections with more than 500 elements with a 400 validation error.
+internal const val MAX_SORT_ENTRIES_BATCH_SIZE = 500
+
+// Splits the order into consecutive batches, each one starting where the previous one ended.
+// An empty list still produces a single (empty) request to preserve the unbatched behaviour.
+internal fun createSortEntriesRequests(
+    startingPosition: Int,
+    entryIds: List<String>,
+    batchSize: Int = MAX_SORT_ENTRIES_BATCH_SIZE
+): List<SortEntriesRequestDto> = entryIds
+    .chunked(size = batchSize)
+    .ifEmpty { listOf(emptyList()) }
+    .mapIndexed { index, batchEntryIds ->
+        SortEntriesRequestDto(
+            startingPosition = startingPosition + index * batchSize,
+            entryIds = batchEntryIds
+        )
+    }
+
 @Serializable
 internal data class UpdateEntryRequestDto(
     @SerialName("AuthenticatorKeyID")

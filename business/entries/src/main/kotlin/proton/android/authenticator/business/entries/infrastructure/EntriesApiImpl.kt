@@ -28,7 +28,7 @@ import proton.android.authenticator.business.entries.infrastructure.network.Crea
 import proton.android.authenticator.business.entries.infrastructure.network.CreateEntryRequestDto
 import proton.android.authenticator.business.entries.infrastructure.network.DeleteEntriesRequestDto
 import proton.android.authenticator.business.entries.infrastructure.network.EntryDto
-import proton.android.authenticator.business.entries.infrastructure.network.SortEntriesRequestDto
+import proton.android.authenticator.business.entries.infrastructure.network.createSortEntriesRequests
 import proton.android.authenticator.business.entries.infrastructure.network.UpdateEntriesRequestDto
 import proton.android.authenticator.business.entries.infrastructure.network.UpdateEntryRequestDto
 import proton.android.authenticator.business.entries.infrastructure.network.retrofit.RetrofitEntriesDataSource
@@ -108,17 +108,18 @@ internal class EntriesApiImpl @Inject constructor(
         userId: String,
         startingPosition: Int,
         entryIds: List<String>
-    ): Long = SortEntriesRequestDto(
+    ): Long = createSortEntriesRequests(
         startingPosition = startingPosition,
         entryIds = entryIds
-    ).let { request ->
+    ).map { request ->
+        // Batches are sent sequentially so the server applies them in order
         apiProvider
             .get<RetrofitEntriesDataSource>(userId = UserId(id = userId))
             .invoke { sortEntries(request = request) }
             .valueOrThrow
             .result
             .modifyTime
-    }
+    }.last() // The last batch carries the latest server modification time
 
     override suspend fun updateAll(
         userId: String,
