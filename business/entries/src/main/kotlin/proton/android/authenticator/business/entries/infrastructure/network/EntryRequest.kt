@@ -61,14 +61,13 @@ internal data class SortEntriesRequestDto(
 internal const val MAX_SORT_ENTRIES_BATCH_SIZE = 500
 
 // Splits the order into consecutive batches, each one starting where the previous one ended.
-// An empty list still produces a single (empty) request to preserve the unbatched behaviour.
+// An empty list produces no requests, since the API requires at least one entry per request.
 internal fun createSortEntriesRequests(
     startingPosition: Int,
     entryIds: List<String>,
     batchSize: Int = MAX_SORT_ENTRIES_BATCH_SIZE
 ): List<SortEntriesRequestDto> = entryIds
     .chunked(size = batchSize)
-    .ifEmpty { listOf(emptyList()) }
     .mapIndexed { index, batchEntryIds ->
         SortEntriesRequestDto(
             startingPosition = startingPosition + index * batchSize,

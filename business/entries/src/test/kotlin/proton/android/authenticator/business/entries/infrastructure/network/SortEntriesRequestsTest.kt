@@ -57,11 +57,9 @@ internal class SortEntriesRequestsTest {
     }
 
     @Test
-    fun `an empty list produces a single empty request`() {
+    fun `an empty list produces no requests`() {
         val requests = createSortEntriesRequests(startingPosition = 7, entryIds = emptyList())
 
-        assertEquals(1, requests.size)
-        assertEquals(7, requests.single().startingPosition)
-        assertEquals(emptyList<String>(), requests.single().entryIds)
+        assertEquals(emptyList<SortEntriesRequestDto>(), requests)
     }
 }

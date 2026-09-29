@@ -108,18 +108,17 @@ internal class EntriesApiImpl @Inject constructor(
         userId: String,
         startingPosition: Int,
         entryIds: List<String>
-    ): Long = createSortEntriesRequests(
+    ): Long? = createSortEntriesRequests(
         startingPosition = startingPosition,
         entryIds = entryIds
     ).map { request ->
-        // Batches are sent sequentially so the server applies them in order
         apiProvider
             .get<RetrofitEntriesDataSource>(userId = UserId(id = userId))
             .invoke { sortEntries(request = request) }
             .valueOrThrow
             .result
             .modifyTime
-    }.last() // The last batch carries the latest server modification time
+    }.maxOrNull()
 
     override suspend fun updateAll(
         userId: String,

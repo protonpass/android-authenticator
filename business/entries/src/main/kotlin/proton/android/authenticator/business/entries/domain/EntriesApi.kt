@@ -40,7 +40,7 @@ internal abstract class EntriesApi {
         userId: String,
         startingPosition: Int,
         entryIds: List<String>
-    ): Long
+    ): Long?
 
     @Suppress("LongParameterList")
     internal abstract suspend fun updateAll(
