@@ -20,7 +20,7 @@ package proton.android.authenticator.business.shared.domain.infrastructure.files
 
 interface FileReader {
 
-    suspend fun readText(path: String): String
+    suspend fun readText(path: String, maxSize: Int): String
 
     suspend fun readBinary(path: String, maxSize: Int): ByteArray
 

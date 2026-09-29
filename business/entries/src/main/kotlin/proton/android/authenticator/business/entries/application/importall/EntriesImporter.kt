@@ -96,7 +96,10 @@ internal class EntriesImporter @Inject constructor(
 
             EntryImportType.Google -> content = qrScanner.scan(contentUri).orEmpty()
 
-            else -> content = fileReader.readText(contentUri.toString())
+            else -> content = fileReader.readText(
+                path = contentUri.toString(),
+                maxSize = MAX_TEXT_SIZE
+            )
         }
 
         getEntriesFromContent(importType, contentUri, content, contentBinary, password)
@@ -207,6 +210,8 @@ internal class EntriesImporter @Inject constructor(
         private const val TAG = "EntriesImporter"
 
         private const val MAX_ZIP_SIZE = 10 * 1_024 * 1_024
+
+        private const val MAX_TEXT_SIZE = 10 * 1_024 * 1_024
 
     }
 

@@ -20,6 +20,7 @@ package proton.android.authenticator.business.shared.infrastructure.files
 
 import android.content.ContentResolver
 import android.content.Context
+import android.net.Uri
 import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -31,6 +32,7 @@ import proton.android.authenticator.shared.common.logs.AuthenticatorLogger
 import java.io.ByteArrayOutputStream
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.io.InputStream
 import javax.inject.Inject
 
 internal class FileReaderImpl @Inject constructor(
@@ -39,7 +41,7 @@ internal class FileReaderImpl @Inject constructor(
     @param:ApplicationContext private val context: Context
 ) : FileReader {
 
-    override suspend fun readText(path: String): String = withContext(appDispatchers.io) {
+    override suspend fun readText(path: String, maxSize: Int): String = withContext(appDispatchers.io) {
         path.toUri().let { pathUri ->
             val document = DocumentFile.fromSingleUri(context, pathUri)
             when {
@@ -56,8 +58,8 @@ internal class FileReaderImpl @Inject constructor(
                     throw IllegalArgumentException("URI must point to a file, not a directory: $pathUri")
                 }
                 else -> {
-                    contentResolver.openInputStream(pathUri)?.bufferedReader()?.use { reader ->
-                        val content = reader.readText()
+                    contentResolver.openInputStream(pathUri)?.use { inputStream ->
+                        val content = readLimited(inputStream, maxSize, pathUri).toString(Charsets.UTF_8)
                         if (content.isEmpty()) {
                             AuthenticatorLogger.w(TAG, "File is empty at URI: $pathUri")
                         }
@@ -89,18 +91,7 @@ internal class FileReaderImpl @Inject constructor(
                 }
                 else -> {
                     contentResolver.openInputStream(pathUri)?.use { inputStream ->
-                        if (inputStream.available() > maxSize) throw FileTooLargeException(maxSize)
-                        val outputStream = ByteArrayOutputStream()
-                        val buffer = ByteArray(1_024)
-                        var bytesRead: Int
-                        while (true) {
-                            bytesRead = inputStream.read(buffer)
-                            if (bytesRead == -1) {
-                                break
-                            }
-                            outputStream.write(buffer, 0, bytesRead)
-                        }
-                        val data = outputStream.toByteArray()
+                        val data = readLimited(inputStream, maxSize, pathUri)
                         if (data.isEmpty()) {
                             AuthenticatorLogger.w(TAG, "File is empty at URI: $pathUri")
                         }
@@ -114,7 +105,32 @@ internal class FileReaderImpl @Inject constructor(
         }
     }
 
+    private fun readLimited(
+        inputStream: InputStream,
+        maxSize: Int,
+        pathUri: Uri
+    ): ByteArray {
+        val outputStream = ByteArrayOutputStream()
+        val buffer = ByteArray(BUFFER_SIZE)
+        var total = 0
+        while (true) {
+            val bytesRead = inputStream.read(buffer)
+            if (bytesRead == -1) {
+                break
+            }
+            total += bytesRead
+            if (total > maxSize) {
+                AuthenticatorLogger.w(TAG, "File exceeds $maxSize bytes at URI: $pathUri")
+                throw FileTooLargeException(maxSize)
+            }
+            outputStream.write(buffer, 0, bytesRead)
+        }
+        return outputStream.toByteArray()
+    }
+
     private companion object {
         private const val TAG = "FileReaderImpl"
+
+        private const val BUFFER_SIZE = 1_024
     }
 }
