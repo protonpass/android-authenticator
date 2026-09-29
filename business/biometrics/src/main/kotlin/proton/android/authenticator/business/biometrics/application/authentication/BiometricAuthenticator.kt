@@ -23,14 +23,17 @@ import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import kotlinx.coroutines.channels.ProducerScope
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import proton.android.authenticator.business.biometrics.domain.BiometricRepository
 import proton.android.authenticator.business.biometrics.domain.BiometricStatus
 import proton.android.authenticator.business.biometrics.domain.BiometricStatusError
 import proton.android.authenticator.shared.common.domain.answers.Answer
+import proton.android.authenticator.shared.common.logs.AuthenticatorLogger
 import javax.inject.Inject
 
 internal class BiometricAuthenticator @Inject constructor(
@@ -42,15 +45,23 @@ internal class BiometricAuthenticator @Inject constructor(
         subtitle: String,
         cancelButton: String,
         context: Context
-    ): Flow<Answer<Unit, AuthenticateBiometricReason>> = startAuthentication(
-        context = context,
-        info = createBiometricPromptInfo(
-            title = title,
-            subtitle = subtitle,
-            cancelButton = cancelButton,
-            allowedAuthenticators = getAllowedAuthenticators()
+    ): Flow<Answer<Unit, AuthenticateBiometricReason>> {
+        val activity = context.asUsableHostActivity()
+        if (activity == null) {
+            AuthenticatorLogger.w(TAG, "Biometric prompt skipped, host activity is unavailable")
+            return flowOf(Answer.Failure(AuthenticateBiometricReason.WrongContext))
+        }
+
+        return startAuthentication(
+            activity = activity,
+            info = createBiometricPromptInfo(
+                title = title,
+                subtitle = subtitle,
+                cancelButton = cancelButton,
+                allowedAuthenticators = getAllowedAuthenticators()
+            )
         )
-    )
+    }
 
     private suspend fun getAllowedAuthenticators(): Int = repository.find()
         .first()
@@ -82,50 +93,80 @@ internal class BiometricAuthenticator @Inject constructor(
         return prompt.build()
     }
 
-    private fun startAuthentication(context: Context, info: BiometricPrompt.PromptInfo) =
+    private fun Context.asUsableHostActivity(): FragmentActivity? =
+        (this as? FragmentActivity)?.takeIf { it.canHostBiometricPrompt() }
+
+    private fun FragmentActivity.canHostBiometricPrompt(): Boolean = !isFinishing && !isDestroyed
+
+    private fun startAuthentication(activity: FragmentActivity, info: BiometricPrompt.PromptInfo) =
         callbackFlow<Answer<Unit, AuthenticateBiometricReason>> {
-            val biometricPrompt = BiometricPrompt(
-                context as FragmentActivity,
-                ContextCompat.getMainExecutor(context),
-                object : BiometricPrompt.AuthenticationCallback() {
+            if (!activity.canHostBiometricPrompt()) {
+                reportHostUnavailable()
+                return@callbackFlow
+            }
 
-                    override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                        super.onAuthenticationError(errorCode, errString)
+            val callback = object : BiometricPrompt.AuthenticationCallback() {
 
-                        when (errorCode) {
-                            BiometricPrompt.ERROR_CANCELED -> AuthenticateBiometricReason.Canceled
-                            BiometricPrompt.ERROR_HW_NOT_PRESENT -> AuthenticateBiometricReason.HardwareNotPresent
-                            BiometricPrompt.ERROR_HW_UNAVAILABLE -> AuthenticateBiometricReason.HardwareUnavailable
-                            BiometricPrompt.ERROR_LOCKOUT -> AuthenticateBiometricReason.Lockout
-                            BiometricPrompt.ERROR_LOCKOUT_PERMANENT -> AuthenticateBiometricReason.LockoutPermanent
-                            BiometricPrompt.ERROR_NEGATIVE_BUTTON -> AuthenticateBiometricReason.NegativeButton
-                            BiometricPrompt.ERROR_NO_BIOMETRICS -> AuthenticateBiometricReason.NoBiometrics
-                            BiometricPrompt.ERROR_NO_DEVICE_CREDENTIAL -> AuthenticateBiometricReason.NoDeviceCredential
-                            BiometricPrompt.ERROR_NO_SPACE -> AuthenticateBiometricReason.NoSpace
-                            BiometricPrompt.ERROR_TIMEOUT -> AuthenticateBiometricReason.Timeout
-                            BiometricPrompt.ERROR_UNABLE_TO_PROCESS -> AuthenticateBiometricReason.UnableToProcess
-                            BiometricPrompt.ERROR_USER_CANCELED -> AuthenticateBiometricReason.UserCanceled
-                            BiometricPrompt.ERROR_VENDOR -> AuthenticateBiometricReason.Vendor
-                            else -> AuthenticateBiometricReason.Unknown
-                        }.also { authenticateBiometricReason ->
-                            trySend(Answer.Failure(authenticateBiometricReason))
-                        }
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    super.onAuthenticationError(errorCode, errString)
+
+                    when (errorCode) {
+                        BiometricPrompt.ERROR_CANCELED -> AuthenticateBiometricReason.Canceled
+                        BiometricPrompt.ERROR_HW_NOT_PRESENT -> AuthenticateBiometricReason.HardwareNotPresent
+                        BiometricPrompt.ERROR_HW_UNAVAILABLE -> AuthenticateBiometricReason.HardwareUnavailable
+                        BiometricPrompt.ERROR_LOCKOUT -> AuthenticateBiometricReason.Lockout
+                        BiometricPrompt.ERROR_LOCKOUT_PERMANENT -> AuthenticateBiometricReason.LockoutPermanent
+                        BiometricPrompt.ERROR_NEGATIVE_BUTTON -> AuthenticateBiometricReason.NegativeButton
+                        BiometricPrompt.ERROR_NO_BIOMETRICS -> AuthenticateBiometricReason.NoBiometrics
+                        BiometricPrompt.ERROR_NO_DEVICE_CREDENTIAL -> AuthenticateBiometricReason.NoDeviceCredential
+                        BiometricPrompt.ERROR_NO_SPACE -> AuthenticateBiometricReason.NoSpace
+                        BiometricPrompt.ERROR_TIMEOUT -> AuthenticateBiometricReason.Timeout
+                        BiometricPrompt.ERROR_UNABLE_TO_PROCESS -> AuthenticateBiometricReason.UnableToProcess
+                        BiometricPrompt.ERROR_USER_CANCELED -> AuthenticateBiometricReason.UserCanceled
+                        BiometricPrompt.ERROR_VENDOR -> AuthenticateBiometricReason.Vendor
+                        else -> AuthenticateBiometricReason.Unknown
+                    }.also { authenticateBiometricReason ->
+                        trySend(Answer.Failure(authenticateBiometricReason))
                     }
-
-                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                        super.onAuthenticationSucceeded(result)
-
-                        trySend(Answer.Success(Unit))
-                    }
-
                 }
-            )
 
-            biometricPrompt.authenticate(info)
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    super.onAuthenticationSucceeded(result)
+
+                    trySend(Answer.Success(Unit))
+                }
+
+            }
+
+            val biometricPrompt = try {
+                BiometricPrompt(
+                    activity,
+                    ContextCompat.getMainExecutor(activity),
+                    callback
+                ).apply { authenticate(info) }
+            } catch (error: IllegalStateException) {
+                reportHostUnavailable(error)
+                return@callbackFlow
+            }
 
             awaitClose {
-                biometricPrompt.cancelAuthentication()
+                runCatching { biometricPrompt.cancelAuthentication() }
             }
         }
+
+    private fun ProducerScope<Answer<Unit, AuthenticateBiometricReason>>.reportHostUnavailable(
+        error: Throwable? = null
+    ) {
+        AuthenticatorLogger.w(TAG, "Biometric prompt skipped, host activity became unavailable")
+        error?.let { AuthenticatorLogger.w(TAG, it) }
+        trySend(Answer.Failure(AuthenticateBiometricReason.WrongContext))
+        close()
+    }
+
+    private companion object {
+
+        private const val TAG = "BiometricAuthenticator"
+
+    }
 
 }
