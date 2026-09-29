@@ -51,6 +51,11 @@ internal class RustQrScanner @Inject constructor(
             AuthenticatorLogger.w(TAG, error)
 
             null
+        } catch (error: SecurityException) {
+            AuthenticatorLogger.w(TAG, "There was an error while scanning the QR code: SecurityException")
+            AuthenticatorLogger.w(TAG, error)
+
+            null
         }
     }
 

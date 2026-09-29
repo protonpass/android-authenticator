@@ -29,4 +29,9 @@ dependencies {
     implementation(libs.zxing.core)
 
     ksp(libs.hilt.compiler)
+
+    // Test dependencies
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.mockk)
 }
