@@ -22,5 +22,9 @@ dependencies {
 
     implementation(projects.shared.common)
 
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.mockk)
+
     ksp(libs.hilt.compiler)
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Proton AG
+ * Copyright (c) 2026 Proton AG
  * This file is part of Proton AG and Proton Authenticator.
  *
  * Proton Authenticator is free software: you can redistribute it and/or modify
@@ -27,6 +27,7 @@ import me.proton.core.crypto.common.keystore.PlainByteArray
 import proton.android.authenticator.shared.common.domain.dispatchers.AppDispatchers
 import proton.android.authenticator.shared.crypto.domain.contexts.EncryptionContext
 import proton.android.authenticator.shared.crypto.domain.contexts.EncryptionContextProvider
+import proton.android.authenticator.shared.crypto.domain.errors.LocalKeyUnavailableError
 import proton.android.authenticator.shared.crypto.domain.keys.EncryptionKey
 import java.io.File
 import java.util.concurrent.locks.ReentrantReadWriteLock
@@ -48,7 +49,7 @@ internal class EncryptionContextProviderImpl @Inject constructor(
         encryptionKey: EncryptionKey?,
         block: suspend EncryptionContext.() -> R
     ): R = withContext(appDispatchers.default) {
-        val key = encryptionKey ?: getKey()
+        val key = encryptionKey ?: getKey() ?: throw LocalKeyUnavailableError(describeKeyUnavailable())
         val context = EncryptionContext(key)
 
         try {
@@ -59,7 +60,8 @@ internal class EncryptionContextProviderImpl @Inject constructor(
         }
     }
 
-    private suspend fun getKey(): EncryptionKey = withContext(appDispatchers.io) {
+    /** Returns null when the stored key cannot be decrypted into a usable key. */
+    private suspend fun getKey(): EncryptionKey? = withContext(appDispatchers.io) {
         // Try to get it from the stored value
         val readLock = lock.readLock()
         readLock.withLock {
@@ -81,9 +83,7 @@ internal class EncryptionContextProviderImpl @Inject constructor(
             // Guaranteed it's not stored. Read it or generate it
             val file = File(context.dataDir, KEY_FILE_NAME)
             val key = if (file.exists()) {
-                val encryptedKey = file.readBytes()
-                val decryptedKey = keyStoreCrypto.decrypt(EncryptedByteArray(encryptedKey))
-                EncryptionKey(decryptedKey.array)
+                readKey(file) ?: return@withLock null
             } else {
                 generateKey(file)
             }
@@ -95,6 +95,25 @@ internal class EncryptionContextProviderImpl @Inject constructor(
             key
         }
     }
+
+    /**
+     * When the Android Keystore is unavailable, core's [KeyStoreCrypto.decrypt] returns the
+     * encrypted content unchanged instead of failing. Feeding that blob to AES crashes with an
+     * opaque InvalidKeyException/AEADBadTagException downstream (ANDROID-AUTHENTICATOR-ZZ/H).
+     * Reject it here so the cause is explicit, and never cache or replace the on-disk key.
+     */
+    private fun readKey(file: File): EncryptionKey? {
+        val decryptedKey = keyStoreCrypto.decrypt(EncryptedByteArray(file.readBytes()))
+        if (decryptedKey.array.size != EncryptionKey.KEY_SIZE) {
+            decryptedKey.array.fill(0)
+            return null
+        }
+        return EncryptionKey(decryptedKey.array)
+    }
+
+    private fun describeKeyUnavailable(): String =
+        "Local encryption key has an unexpected size [expected=${EncryptionKey.KEY_SIZE}," +
+            " usingKeyStore=${keyStoreCrypto.isUsingKeyStore()}]"
 
     private fun obfuscateKey(input: ByteArray): ByteArray {
         val obfuscated = ByteArray(input.size + 2)

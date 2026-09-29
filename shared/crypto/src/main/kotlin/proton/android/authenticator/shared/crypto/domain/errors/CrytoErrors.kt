@@ -19,3 +19,5 @@
 package proton.android.authenticator.shared.crypto.domain.errors
 
 class CryptoBadTagError(message: String) : Throwable(message)
+
+class LocalKeyUnavailableError(message: String) : Throwable(message)

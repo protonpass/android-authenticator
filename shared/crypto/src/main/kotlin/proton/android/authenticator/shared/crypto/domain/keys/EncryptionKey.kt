@@ -48,7 +48,7 @@ class EncryptionKey(private val keyBytes: ByteArray) {
 
     companion object {
 
-        private const val KEY_SIZE = 32
+        const val KEY_SIZE = 32
 
         private const val EMPTY_BYTE = 0x00.toByte()
 
