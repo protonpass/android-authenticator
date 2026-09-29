@@ -58,6 +58,17 @@
             </intent-filter>
         </activity>
 
+        <!--
+            Shown by core's CryptoValidator when the Android Keystore is unusable. The library
+            ships no manifest entry for it, so without this declaration attempting to display it
+            crashes with ActivityNotFoundException (ANDROID-AUTHENTICATOR-1VH).
+            Same fix as ProtonPass 953327fde7.
+        -->
+        <activity
+            android:name="me.proton.core.crypto.validator.presentation.ui.CryptoValidatorErrorDialogActivity"
+            android:exported="false"
+            android:theme="@style/ProtonTheme.Transparent" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
