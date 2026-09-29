@@ -380,20 +380,48 @@ internal class EntriesSyncer @Inject constructor(
             }
         }
             .sortedBy(EntrySort::position)
-            .let { entriesSort -> entriesSort to sortEntriesRemotely(userId, entriesSort) }
+            .let { entriesSort ->
+                entriesSort to sortEntriesRemotely(
+                    userId = userId,
+                    entriesSort = entriesSort,
+                    remoteEntriesMap = remoteEntriesMap
+                )
+            }
             .also { (entriesSort, modifyTime) -> sortEntriesLocally(entriesSort, modifyTime) }
     }
 
-    private suspend fun sortEntriesRemotely(userId: String, entriesSort: List<EntrySort>): Long? = entriesSort
+    private suspend fun sortEntriesRemotely(
+        userId: String,
+        entriesSort: List<EntrySort>,
+        remoteEntriesMap: Map<String, EntryRemote>
+    ): Long? = entriesSort
         .takeIfNotEmpty()
         ?.map(EntrySort::remoteId)
-        ?.let { entryIds ->
-            api.sortAll(
-                userId = userId,
-                startingPosition = entriesSort.first().position,
-                entryIds = entryIds
-            )
+        ?.let { remoteIds ->
+            if (relativeRemoteOrderOf(remoteIds, remoteEntriesMap) == remoteIds) {
+                lastRemoteModificationTime(remoteIds, remoteEntriesMap)
+            } else {
+                api.sortAll(
+                    userId = userId,
+                    startingPosition = entriesSort.first().position,
+                    entryIds = remoteIds
+                )
+            }
         }
+
+    private fun lastRemoteModificationTime(remoteIds: List<String>, remoteEntriesMap: Map<String, EntryRemote>): Long =
+        remoteIds.maxOf { remoteId -> remoteEntriesMap.getValue(remoteId).modifiedAt }
+
+    private fun relativeRemoteOrderOf(
+        remoteIds: List<String>,
+        remoteEntriesMap: Map<String, EntryRemote>
+    ): List<String> {
+        val remoteIdsToCompare = remoteIds.toSet()
+        return remoteEntriesMap.values
+            .filter { remoteEntry -> remoteEntry.id in remoteIdsToCompare }
+            .sortedBy(EntryRemote::position)
+            .map(EntryRemote::id)
+    }
 
     private suspend fun sortEntriesLocally(entriesSort: List<EntrySort>, modifyTime: Long?) {
         entriesSort
