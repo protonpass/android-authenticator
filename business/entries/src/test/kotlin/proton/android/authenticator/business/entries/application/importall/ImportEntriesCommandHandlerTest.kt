@@ -28,12 +28,16 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import proton.android.authenticator.business.entries.domain.EntryImportType
+import proton.android.authenticator.shared.common.domain.answers.Answer
 import proton.android.authenticator.business.shared.telemetry.AuthenticatorTelemetryEvent
 import proton.android.authenticator.business.shared.telemetry.AuthenticatorTelemetryManager
 import java.io.IOException
+import proton.android.authenticator.business.shared.domain.errors.FileTooLargeException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class ImportEntriesCommandHandlerTest {
@@ -206,6 +210,30 @@ internal class ImportEntriesCommandHandlerTest {
         handler.handle(commandFor(EntryImportType.Microsoft))
 
         coVerify(exactly = 0) { telemetryManager.sendEvent(any()) }
+    }
+
+    @Test
+    fun `returns BadContent when access to the file was lost`() = runTest {
+        coEvery {
+            importer.import(contentBytes = any(), importType = any())
+        } throws SecurityException("provider has no access to the content uri")
+
+        val answer = handler.handle(commandFor(EntryImportType.Aegis))
+
+        assertTrue("expected a Failure answer, got $answer", answer is Answer.Failure)
+        assertEquals(ImportEntriesReason.BadContent, (answer as Answer.Failure).reason)
+    }
+
+    @Test
+    fun `returns FileTooLarge rather than BadContent when the file exceeds the limit`() = runTest {
+        coEvery {
+            importer.import(contentBytes = any(), importType = any())
+        } throws FileTooLargeException(maxSize = 1_024)
+
+        val answer = handler.handle(commandFor(EntryImportType.Aegis))
+
+        assertTrue("expected a Failure answer, got $answer", answer is Answer.Failure)
+        assertEquals(ImportEntriesReason.FileTooLarge, (answer as Answer.Failure).reason)
     }
 
     @Test

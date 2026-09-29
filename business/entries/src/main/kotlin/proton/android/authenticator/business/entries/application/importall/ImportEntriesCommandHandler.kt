@@ -96,6 +96,13 @@ internal class ImportEntriesCommandHandler @Inject constructor(
             reason = ImportEntriesReason.BadContent,
             tag = TAG
         )
+    } catch (e: FileTooLargeException) {
+        ErrorLoggingUtils.logAndReturnFailure(
+            throwable = e,
+            message = "Could not import entries due to file too large",
+            reason = ImportEntriesReason.FileTooLarge,
+            tag = TAG
+        )
     } catch (e: FileNotFoundException) {
         ErrorLoggingUtils.logAndReturnFailure(
             throwable = e,
@@ -110,11 +117,11 @@ internal class ImportEntriesCommandHandler @Inject constructor(
             reason = ImportEntriesReason.BadContent,
             tag = TAG
         )
-    } catch (e: FileTooLargeException) {
+    } catch (e: SecurityException) {
         ErrorLoggingUtils.logAndReturnFailure(
             throwable = e,
-            message = "Could not import entries due to file too large",
-            reason = ImportEntriesReason.FileTooLarge,
+            message = "Could not import entries due to lost access to the file",
+            reason = ImportEntriesReason.BadContent,
             tag = TAG
         )
     } catch (e: IllegalArgumentException) {
