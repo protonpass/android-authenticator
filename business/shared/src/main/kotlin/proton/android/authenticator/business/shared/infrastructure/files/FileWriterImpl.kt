@@ -33,9 +33,13 @@ internal class FileWriterImpl @Inject constructor(
 
     override suspend fun write(uri: Uri, content: String) {
         withContext(appDispatchers.io) {
-            contentResolver.openOutputStream(uri)
-                ?.use { outputStream -> outputStream.write(content.toByteArray()) }
-                ?: throw IOException("Cannot write file content to: $uri")
+            val outputStream = try {
+                contentResolver.openOutputStream(uri)
+            } catch (error: UnsupportedOperationException) {
+                throw IOException("Selected destination does not accept writes: $uri", error)
+            } ?: throw IOException("Cannot write file content to: $uri")
+
+            outputStream.use { it.write(content.toByteArray()) }
         }
     }
 
