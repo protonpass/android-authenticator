@@ -62,13 +62,11 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
-            isShrinkResources = false
+            isMinifyEnabled = true
+            isShrinkResources = true
 
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            file("proguard").listFiles()?.sorted()?.forEach { proguardFile(it) }
             signingConfig = signingConfigs.getByName("debug")
         }
     }
@@ -93,6 +91,7 @@ android {
         create("fdroid") {
             dimension = "version"
             applicationIdSuffix = ".fdroid"
+            proguardFiles.add(file("fdroid-no-obfuscate.pro"))
         }
     }
 

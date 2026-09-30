@@ -61,6 +61,7 @@ internal abstract class AndroidApplicationConventionPlugin : ConventionPlugin() 
             extensions.configure<SentryPluginExtension> {
                 autoInstallation.enabled.set(false)
                 ignoredBuildTypes.set(setOf("debug"))
+                autoUploadProguardMapping.set(findProperty("disableSentryUpload") != "true")
             }
         } else {
             extensions.configure<AndroidComponentsExtension<*, *, *>>("androidComponents") {
