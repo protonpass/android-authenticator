@@ -26,7 +26,7 @@
   <string name="action_get">Al</string>
   <string name="action_import">İçe aktar</string>
   <string name="action_login">Oturum aç</string>
-  <string name="action_next">İlerle</string>
+  <string name="action_next">Sonraki</string>
   <string name="action_ok">Tamam</string>
   <string name="action_required">Zorunlu</string>
   <string name="action_show_secret">Parolayı görüntüle</string>

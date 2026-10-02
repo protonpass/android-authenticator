@@ -41,7 +41,7 @@
   <string name="settings_appearance_title_search_bar_position_option_bottom">Unten</string>
   <string name="settings_appearance_title_search_bar_position_option_top">Oben</string>
   <string name="settings_appearance_title_digit_style">Ziffernstil</string>
-  <string name="settings_appearance_title_digit_style_option_plain">Einfach</string>
+  <string name="settings_appearance_title_digit_style_option_plain">Ohne Rahmen</string>
   <string name="settings_appearance_title_digit_style_option_boxes">Kästchen</string>
   <string name="settings_appearance_title_sorting">Sortieren</string>
   <string name="settings_appearance_title_sorting_option_created_asc">Älteste</string>
