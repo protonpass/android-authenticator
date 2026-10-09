@@ -19,5 +19,5 @@
 <resources>
   <string name="exports_error_dialog_title">Avviso</string>
   <string name="exports_error_dialog_message_error">Esportazione delle chiavi non riuscita</string>
-  <string name="exports_error_dialog_message_choice_lost">Your export was cancelled. Please try again.</string>
+  <string name="exports_error_dialog_message_choice_lost">L\'esportazione è stata annullata. Riprova.</string>
 </resources>
