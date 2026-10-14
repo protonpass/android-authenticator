@@ -55,6 +55,7 @@ internal fun HomeEntryCard(
     showBoxesInCode: Boolean,
     showShadowsInTexts: Boolean,
     showIconBorder: Boolean,
+    areIssuerIconsEnabled: Boolean,
     entryModel: HomeMasterEntryModel,
     searchQuery: String,
     entryCodeMasks: List<UiTextMask>,
@@ -80,7 +81,7 @@ internal fun HomeEntryCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             EntryIcon(
-                url = entryModel.iconUrl,
+                url = entryModel.iconUrl.takeIf { areIssuerIconsEnabled }.orEmpty(),
                 issuer = entryModel.issuer.ifEmpty { CharacterConstants.DASH },
                 showIconBorder = showIconBorder
             )

@@ -57,6 +57,7 @@ internal class DataStoreSettingPreferencesDataSource @Inject constructor(
                 isPassBannerDismissed = settingsPreferences.isPassBannerDismissed,
                 isUndecryptableEntriesWarningDismissed = settingsPreferences.isUndecryptableEntriesWarningDismissed,
                 hasUndecryptableEntries = settingsPreferences.hasUndecryptableEntries,
+                areIssuerIconsEnabled = !settingsPreferences.isIssuerIconsDisabled,
                 isFirstRun = settingsPreferences.isFirstRun,
                 installationTime = settingsPreferences.installationTime.toEpochMillis()
             )
@@ -77,6 +78,7 @@ internal class DataStoreSettingPreferencesDataSource @Inject constructor(
                 .setIsPassBannerDismissed(settings.isPassBannerDismissed)
                 .setIsUndecryptableEntriesWarningDismissed(settings.isUndecryptableEntriesWarningDismissed)
                 .setHasUndecryptableEntries(settings.hasUndecryptableEntries)
+                .setIsIssuerIconsDisabled(!settings.areIssuerIconsEnabled)
                 .setIsFirstRun(settings.isFirstRun)
                 .setInstallationTime(settings.installationTime?.toProtobufTimestamp())
                 .build()

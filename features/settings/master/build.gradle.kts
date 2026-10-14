@@ -20,4 +20,8 @@ dependencies {
     implementation(projects.business.protonApps)
     implementation(projects.business.settings)
     implementation(projects.business.users)
+
+    implementation(libs.core.account)
+    implementation(libs.core.auth)
+    implementation(libs.core.domain)
 }

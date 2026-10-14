@@ -61,6 +61,7 @@ dependencies {
     implementation(projects.features.onboarding.biometrics)
     implementation(projects.features.onboarding.imports)
     implementation(projects.features.onboarding.master)
+    implementation(projects.features.settings.master)
     implementation(projects.features.sync.master)
     implementation(projects.features.unlock.master)
 

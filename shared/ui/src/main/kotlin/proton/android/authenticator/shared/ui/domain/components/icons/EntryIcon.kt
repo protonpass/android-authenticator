@@ -54,6 +54,20 @@ fun EntryIcon(
             .clip(shape = RoundedCornerShape(size = ThemeRadius.Small))
             .clearAndSetSemantics {}
     ) {
+        if (url.isEmpty()) {
+            GradientCharacterIcon(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(color = Theme.colorScheme.iconBackground)
+                    .border(
+                        width = ThemeThickness.Small,
+                        color = Theme.colorScheme.iconBorder,
+                        shape = RoundedCornerShape(size = ThemeRadius.Small)
+                    ),
+                text = issuer
+            )
+            return@Box
+        }
         SubcomposeAsyncImage(
             model = ImageRequest.Builder(LocalContext.current)
                 .data(url)

@@ -31,6 +31,7 @@ data class Settings(
     val isPassBannerDismissed: Boolean,
     val isUndecryptableEntriesWarningDismissed: Boolean,
     val hasUndecryptableEntries: Boolean,
+    val areIssuerIconsEnabled: Boolean,
     val isFirstRun: Boolean,
     val installationTime: Long?
 ) {
@@ -50,6 +51,7 @@ data class Settings(
             isPassBannerDismissed = false,
             isUndecryptableEntriesWarningDismissed = false,
             hasUndecryptableEntries = false,
+            areIssuerIconsEnabled = true,
             isFirstRun = true,
             installationTime = null
         )

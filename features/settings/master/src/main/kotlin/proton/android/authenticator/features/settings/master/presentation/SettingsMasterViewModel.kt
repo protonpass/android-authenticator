@@ -305,6 +305,14 @@ internal class SettingsMasterViewModel @Inject constructor(
             .also(::updateSettings)
     }
 
+    internal fun onUpdateAreIssuerIconsEnabled(
+        settingsModel: SettingsMasterSettingsModel,
+        newAreIssuerIconsEnabled: Boolean
+    ) {
+        settingsModel.copy(areIssuerIconsEnabled = newAreIssuerIconsEnabled)
+            .also(::updateSettings)
+    }
+
     private fun updateSettings(newSettingsModel: SettingsMasterSettingsModel) {
         viewModelScope.launch {
             updateSettingsUseCase(newSettingsModel.asSettings()).also { answer ->

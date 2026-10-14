@@ -115,6 +115,8 @@ internal sealed interface HomeMasterState {
 
         internal val areCodesHidden: Boolean = settings.isHideCodesEnabled
 
+        internal val areIssuerIconsEnabled: Boolean = settings.areIssuerIconsEnabled
+
         internal val animateOnCodeChange: Boolean = settings.isCodeChangeAnimationEnabled
 
         internal val canSortItems: Boolean = when (settings.sortingType) {

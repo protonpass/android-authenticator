@@ -65,6 +65,7 @@ internal fun SettingsContent(
     onDigitTypeChange: (SettingsMasterSettingsModel, SettingsDigitType) -> Unit,
     onSortingTypeChange: (SettingsMasterSettingsModel, SettingsSortingType) -> Unit,
     onCodeChangeAnimationChange: (SettingsMasterSettingsModel, Boolean) -> Unit,
+    onIssuerIconsChange: (SettingsMasterSettingsModel, Boolean) -> Unit,
     onImportClick: () -> Unit,
     onExportClick: () -> Unit,
     onHowToClick: (String) -> Unit,
@@ -204,6 +205,11 @@ internal fun SettingsContent(
                     )
                 }
             )
+        )
+
+        SettingsPrivacySection(
+            settingsModel = settingsModel,
+            onIssuerIconsChange = onIssuerIconsChange
         )
 
         SettingsSection(

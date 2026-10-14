@@ -33,6 +33,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -279,6 +280,38 @@ internal class HomeMasterViewModelTest {
         testScheduler.runCurrent()
 
         coVerify { telemetryManager.sendEvent(AuthenticatorTelemetryEvent.CopyCode) }
+    }
+
+    @Test
+    fun `ready state exposes issuer icons enabled by default`() = runTest {
+        backgroundScope.launch(testDispatcher) { viewModel.stateFlow.collect {} }
+
+        val entries = listOf(createEntryModel("1"))
+        entryModelsFlow.emit(entries)
+        emitCodesFor(entries, listOf(createEntryCode("code1")))
+        testScheduler.advanceTimeBy(2_000)
+        testScheduler.runCurrent()
+
+        val state = viewModel.stateFlow.value as HomeMasterState.Ready
+        assertTrue(state.areIssuerIconsEnabled)
+    }
+
+    @Test
+    fun `ready state exposes issuer icons disabled when the setting is turned off`() = runTest {
+        backgroundScope.launch(testDispatcher) { viewModel.stateFlow.collect {} }
+
+        val entries = listOf(createEntryModel("1"))
+        entryModelsFlow.emit(entries)
+        emitCodesFor(entries, listOf(createEntryCode("code1")))
+        testScheduler.advanceTimeBy(2_000)
+        testScheduler.runCurrent()
+
+        settingsFlow.value = Settings.Default.copy(areIssuerIconsEnabled = false)
+        testScheduler.advanceTimeBy(2_000)
+        testScheduler.runCurrent()
+
+        val state = viewModel.stateFlow.value as HomeMasterState.Ready
+        assertFalse(state.areIssuerIconsEnabled)
     }
 
     private fun emitCodesFor(entries: List<EntryModel>, codes: List<EntryCode>) {

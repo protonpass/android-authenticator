@@ -67,6 +67,7 @@ internal fun HomeEntries(
                         searchQuery = searchQuery,
                         showBoxesInCode = showBoxesInCode,
                         themeType = themeType,
+                        areIssuerIconsEnabled = areIssuerIconsEnabled,
                         entryModel = entryModel,
                         entryCodeMasks = entryCodeMasks,
                         remainingSeconds = getRemainingSeconds(entryModel.totalSeconds),

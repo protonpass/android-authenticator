@@ -122,6 +122,7 @@ fun SettingsMasterScreen(
                     onDigitTypeChange = ::onUpdateDigitType,
                     onSortingTypeChange = ::onUpdateSortingType,
                     onCodeChangeAnimationChange = ::onUpdateIsCodeChangeAnimationEnabled,
+                    onIssuerIconsChange = ::onUpdateAreIssuerIconsEnabled,
                     onImportClick = onImportClick,
                     onExportClick = onExportClick,
                     onHowToClick = onHowToClick,

@@ -69,6 +69,7 @@ internal sealed interface SettingsMasterState {
             isPassBannerDismissed = settings.isPassBannerDismissed,
             isUndecryptableEntriesWarningDismissed = settings.isUndecryptableEntriesWarningDismissed,
             hasUndecryptableEntries = settings.hasUndecryptableEntries,
+            areIssuerIconsEnabled = settings.areIssuerIconsEnabled,
             isFirstRun = settings.isFirstRun,
             installationTime = settings.installationTime
         )

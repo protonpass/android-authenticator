@@ -38,6 +38,7 @@ internal data class SettingsMasterSettingsModel(
     internal val isPassBannerDismissed: Boolean,
     internal val isUndecryptableEntriesWarningDismissed: Boolean,
     internal val hasUndecryptableEntries: Boolean,
+    internal val areIssuerIconsEnabled: Boolean,
     internal val isFirstRun: Boolean,
     internal val installationTime: Long?
 ) {
@@ -84,6 +85,7 @@ internal data class SettingsMasterSettingsModel(
         isPassBannerDismissed = isPassBannerDismissed,
         isUndecryptableEntriesWarningDismissed = isUndecryptableEntriesWarningDismissed,
         hasUndecryptableEntries = hasUndecryptableEntries,
+        areIssuerIconsEnabled = areIssuerIconsEnabled,
         isFirstRun = isFirstRun,
         installationTime = installationTime
     )

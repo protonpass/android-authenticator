@@ -50,6 +50,7 @@ internal fun HomeEntry(
     animateOnCodeChange: Boolean,
     showBoxesInCode: Boolean,
     themeType: ThemeType,
+    areIssuerIconsEnabled: Boolean,
     onCopyCodeClick: () -> Unit,
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
@@ -110,7 +111,8 @@ internal fun HomeEntry(
             showBoxesInCode = showBoxesInCode,
             showShadowsInTexts = isDarkTheme,
             showTextShadows = isDarkTheme,
-            showIconBorder = !isDarkTheme
+            showIconBorder = !isDarkTheme,
+            areIssuerIconsEnabled = areIssuerIconsEnabled
         )
     }
 }

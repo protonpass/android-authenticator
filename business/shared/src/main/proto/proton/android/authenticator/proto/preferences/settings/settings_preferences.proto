@@ -25,4 +25,6 @@ message SettingsPreferences {
   bool is_undecryptable_entries_warning_dismissed = 12;
   bool has_undecryptable_entries = 13;
   bool is_screenshots_allowed = 14;
+  // proto2 optional so that unset existing users fall back to icons being enabled
+  optional bool is_issuer_icons_disabled = 15;
 }
