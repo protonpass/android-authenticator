@@ -50,6 +50,8 @@
   <string name="settings_appearance_title_sorting_option_issuer_desc">Издатель (Я-А)</string>
   <string name="settings_appearance_title_sorting_option_manual">Ручная</string>
   <string name="settings_appearance_title_animate_code_change">Анимировать смену кода</string>
+  <string name="settings_privacy_section">Privacy</string>
+  <string name="settings_privacy_title_web_icons">Use web icons</string>
   <string name="settings_data_management_section">Управление вашими данными</string>
   <string name="settings_data_management_title_import">Импортировать</string>
   <string name="settings_data_management_title_export">Экспорт</string>

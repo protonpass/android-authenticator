@@ -32,9 +32,9 @@
   <string name="backups_last_backup_description" comment="Placeholder will be replaced with the date of the last backup (e.g. Last backup: Today, 11:42)">Ostatnia kopia zapasowa: %1$s</string>
   <plurals name="backups_backup_count_description">
     <item quantity="one">Zachowywana jest tylko ostatnia kopia zapasowa.</item>
-    <item quantity="few">Zachowywane są tylko ostatnie %1$d kopie zapasowe.</item>
-    <item quantity="many">Zachowywanych jest tylko ostatnich %1$d kopii zapasowych.</item>
-    <item quantity="other">Zachowywane jest tylko ostatnie %1$d kopii zapasowej.</item>
+    <item quantity="few">Only the last %1$d backups are kept.</item>
+    <item quantity="many">Only the last %1$d backups are kept.</item>
+    <item quantity="other">Only the last %1$d backups are kept.</item>
   </plurals>
   <string name="backups_snackbar_message_backup_success">Kopia zapasowa została pomyślnie utworzona</string>
   <string name="backups_snackbar_message_update_error">Wystąpił błąd podczas aktualizowania konfiguracji kopii zapasowej</string>

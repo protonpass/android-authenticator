@@ -17,7 +17,7 @@
   ~ along with Proton Authenticator.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
-  <string name="imports_onboarding_title_supported">%1$s üzerinden kodları içe aktar</string>
+  <string name="imports_onboarding_title_supported">Kodları %1$s üzerinden içe aktar</string>
   <string name="imports_onboarding_title_unsupported">Herhangi bir dışa aktarma yok</string>
   <string-array name="imports_onboarding_google_steps_v2">
     <item>Lütfen \"Ayarlar &gt; Hesapları aktar &gt; Hesapları dışa aktar\" bölümüne gidin</item>

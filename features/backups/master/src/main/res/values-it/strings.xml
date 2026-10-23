@@ -32,7 +32,7 @@
   <string name="backups_last_backup_description" comment="Placeholder will be replaced with the date of the last backup (e.g. Last backup: Today, 11:42)">Ultimo backup: %1$s</string>
   <plurals name="backups_backup_count_description">
     <item quantity="one">Viene conservato solamente l\'ultimo backup</item>
-    <item quantity="other">Vengono conservati solamente gli ultimi %1$d backup</item>
+    <item quantity="other">Only the last %1$d backups are kept.</item>
   </plurals>
   <string name="backups_snackbar_message_backup_success">Backup effettuato</string>
   <string name="backups_snackbar_message_update_error">Modifica delle impostazioni non riuscita</string>

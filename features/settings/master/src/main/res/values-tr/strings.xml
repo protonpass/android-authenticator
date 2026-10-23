@@ -50,6 +50,8 @@
   <string name="settings_appearance_title_sorting_option_issuer_desc">Veren (Z - A)</string>
   <string name="settings_appearance_title_sorting_option_manual">El ile</string>
   <string name="settings_appearance_title_animate_code_change">Kod değişimi canlandırılsın</string>
+  <string name="settings_privacy_section">Gizlilik</string>
+  <string name="settings_privacy_title_web_icons">İnternet simgeleri kullanılsın</string>
   <string name="settings_data_management_section">Verilerinizi yönetin</string>
   <string name="settings_data_management_title_import">İçe aktar</string>
   <string name="settings_data_management_title_export">Dışa aktar</string>

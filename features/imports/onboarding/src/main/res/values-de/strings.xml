@@ -17,7 +17,7 @@
   ~ along with Proton Authenticator.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
-  <string name="imports_onboarding_title_supported">Codes importieren von %1$s</string>
+  <string name="imports_onboarding_title_supported">Codes aus %1$s importieren</string>
   <string name="imports_onboarding_title_unsupported">Kein Export verfügbar</string>
   <string-array name="imports_onboarding_google_steps_v2">
     <item>Gehe zu „Einstellungen &gt; Konten übertragen &gt; Konten exportieren“</item>

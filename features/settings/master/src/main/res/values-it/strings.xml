@@ -50,6 +50,8 @@
   <string name="settings_appearance_title_sorting_option_issuer_desc">Servizio (Z - A)</string>
   <string name="settings_appearance_title_sorting_option_manual">Personalizzato</string>
   <string name="settings_appearance_title_animate_code_change">Animazione di aggiornamento del codice</string>
+  <string name="settings_privacy_section">Privacy</string>
+  <string name="settings_privacy_title_web_icons">Use web icons</string>
   <string name="settings_data_management_section">Gestione delle chiavi</string>
   <string name="settings_data_management_title_import">Importa</string>
   <string name="settings_data_management_title_export">Esporta</string>

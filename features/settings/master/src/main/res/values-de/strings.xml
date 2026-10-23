@@ -50,6 +50,8 @@
   <string name="settings_appearance_title_sorting_option_issuer_desc">Herausgeber (Z - A)</string>
   <string name="settings_appearance_title_sorting_option_manual">Manuell</string>
   <string name="settings_appearance_title_animate_code_change">Codeänderung animieren</string>
+  <string name="settings_privacy_section">Datenschutz</string>
+  <string name="settings_privacy_title_web_icons">Web-Symbole verwenden</string>
   <string name="settings_data_management_section">Deine Daten verwalten</string>
   <string name="settings_data_management_title_import">Importieren</string>
   <string name="settings_data_management_title_export">Exportieren</string>

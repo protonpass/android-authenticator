@@ -50,6 +50,6 @@
     <item quantity="one">%1$d sekunda</item>
     <item quantity="few">%1$d sekundy</item>
     <item quantity="many">%1$d sekund</item>
-    <item quantity="other">%1$d sekundy</item>
+    <item quantity="other">%1$d sekund</item>
   </plurals>
 </resources>

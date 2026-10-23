@@ -32,7 +32,7 @@
   <string name="backups_last_backup_description" comment="Placeholder will be replaced with the date of the last backup (e.g. Last backup: Today, 11:42)">Laatste back-up: %1$s</string>
   <plurals name="backups_backup_count_description">
     <item quantity="one">Alleen de laatste back-up wordt bewaard.</item>
-    <item quantity="other">Alleen de laatste %1$d back-ups worden bewaard.</item>
+    <item quantity="other">Only the last %1$d backups are kept.</item>
   </plurals>
   <string name="backups_snackbar_message_backup_success">Back-up succesvol aangemaakt</string>
   <string name="backups_snackbar_message_update_error">Er is een fout opgetreden bij het bijwerken van de back-upconfiguratie</string>
