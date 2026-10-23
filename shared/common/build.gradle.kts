@@ -7,11 +7,9 @@ plugins {
 
 android {
     namespace = "proton.android.authenticator.shared.common"
-}
 
-androidComponents {
-    beforeVariants { variant ->
-        variant.enableAndroidTest = false
+    defaultConfig {
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 }
 
@@ -27,6 +25,7 @@ dependencies {
     implementation(libs.kotlinx.datetime)
     implementation(libs.timber)
     implementation(libs.zxing.core)
+    implementation(libs.zxing.cpp)
 
     ksp(libs.hilt.compiler)
 
@@ -34,4 +33,8 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockk)
+    androidTestImplementation(libs.androidx.camera.core)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.runner)
+    androidTestImplementation(libs.junit)
 }

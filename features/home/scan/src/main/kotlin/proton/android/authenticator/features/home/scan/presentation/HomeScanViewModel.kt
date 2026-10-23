@@ -32,6 +32,8 @@ import kotlinx.coroutines.launch
 import proton.android.authenticator.business.applock.domain.AuthOverrideState
 import proton.android.authenticator.features.home.scan.usecases.CreateEntryUseCase
 import proton.android.authenticator.features.home.scan.usecases.ScanEntryQrUseCase
+import proton.android.authenticator.shared.common.domain.scanners.QrScanResult
+import proton.android.authenticator.shared.common.logs.AuthenticatorLogger
 import javax.inject.Inject
 
 @HiltViewModel
@@ -63,15 +65,13 @@ internal class HomeScanViewModel @Inject constructor(
         hasCameraPermissionFlow.update { isGranted }
     }
 
-    internal fun onCreateEntry(uri: String) {
-        viewModelScope.launch {
-            createEntryUseCase(uri = uri)
-                .fold(
-                    onFailure = { HomeScanEvent.OnEntryCreationFailed },
-                    onSuccess = { HomeScanEvent.OnEntryCreationSucceeded }
-                )
-                .also { event -> eventFlow.update { event } }
-        }
+    internal fun onCameraQrScanned(uri: String) {
+        logQrScanAttempt(
+            source = SOURCE_CAMERA,
+            outcome = OUTCOME_DECODED
+        )
+
+        createEntry(uri = uri)
     }
 
     internal fun onGalleryPickerLaunching() {
@@ -84,12 +84,70 @@ internal class HomeScanViewModel @Inject constructor(
         if (uri == null) return
 
         viewModelScope.launch {
-            scanEntryQrUseCase(uri = uri).also { entryUriCandidate ->
-                entryUriCandidate
-                    ?.also(::onCreateEntry)
-                    ?: eventFlow.update { HomeScanEvent.OnEntryCreationFailed }
+            when (val result = scanEntryQrUseCase(uri = uri)) {
+                is QrScanResult.Decoded -> {
+                    logQrScanAttempt(
+                        source = SOURCE_GALLERY,
+                        outcome = OUTCOME_DECODED
+                    )
+
+                    createEntry(uri = result.value)
+                }
+
+                is QrScanResult.NotFound -> {
+                    logQrScanAttempt(
+                        source = SOURCE_GALLERY,
+                        outcome = OUTCOME_NOT_FOUND
+                    )
+
+                    eventFlow.update { HomeScanEvent.OnEntryCreationFailed }
+                }
+
+                is QrScanResult.ReadError -> {
+                    logQrScanAttempt(
+                        source = SOURCE_GALLERY,
+                        outcome = OUTCOME_READ_ERROR,
+                        cause = result.cause
+                    )
+
+                    eventFlow.update { HomeScanEvent.OnEntryCreationFailed }
+                }
             }
         }
+    }
+
+    private fun createEntry(uri: String) {
+        viewModelScope.launch {
+            createEntryUseCase(uri = uri)
+                .fold(
+                    onFailure = { HomeScanEvent.OnEntryCreationFailed },
+                    onSuccess = { HomeScanEvent.OnEntryCreationSucceeded }
+                )
+                .also { event -> eventFlow.update { event } }
+        }
+    }
+
+    private fun logQrScanAttempt(
+        source: String,
+        outcome: String,
+        cause: String? = null
+    ) {
+        AuthenticatorLogger.i(TAG, "QR scan attempt: source=$source outcome=$outcome cause=${cause ?: NONE}")
+    }
+
+    private companion object {
+
+        private const val TAG = "HomeScanViewModel"
+
+        private const val SOURCE_CAMERA = "camera"
+        private const val SOURCE_GALLERY = "gallery"
+
+        private const val OUTCOME_DECODED = "decoded"
+        private const val OUTCOME_NOT_FOUND = "not_found"
+        private const val OUTCOME_READ_ERROR = "read_error"
+
+        private const val NONE = "none"
+
     }
 
 }

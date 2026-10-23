@@ -3,7 +3,7 @@ activityComposeVersion = "1.10.1"
 agpVersion = "8.13.2"
 authenticatorCommonVersion = "1.7.2"
 biometricVersion = "1.4.0-alpha04"
-cameraVersion = "1.5.0"
+cameraVersion = "1.5.2"
 coilVersion = "2.7.0"
 composeBomVersion = "2026.01.00"
 composeNavigationVersion = "2.9.8"
@@ -47,10 +47,12 @@ startupVersion = "1.2.0"
 timberVersion = "5.0.1"
 workVersion = "2.10.1"
 zxingVersion = "3.5.3"
+zxingCppVersion = "3.1.1"
 
 [libraries]
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityComposeVersion" }
 androidx-biometric = { group = "androidx.biometric", name = "biometric", version.ref = "biometricVersion" }
+androidx-camera-core = { group = "androidx.camera", name = "camera-core", version.ref = "cameraVersion" }
 androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "cameraVersion" }
 androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "cameraVersion" }
 androidx-camera-view = { group = "androidx.camera", name = "camera-view", version.ref = "cameraVersion" }
@@ -153,6 +155,7 @@ showkase-processor = { module = "com.airbnb.android:showkase-processor", version
 test-parameter-injector = { module = "com.google.testparameterinjector:test-parameter-injector", version.ref = "testParameterInjectorVersion" }
 timber = { module = "com.jakewharton.timber:timber", version.ref = "timberVersion" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxingVersion" }
+zxing-cpp = { module = "io.github.zxing-cpp:android", version.ref = "zxingCppVersion" }
 play-review = { module = "com.google.android.play:review", version.ref = "playReviewVersion" }
 play-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "playReviewVersion" }
 

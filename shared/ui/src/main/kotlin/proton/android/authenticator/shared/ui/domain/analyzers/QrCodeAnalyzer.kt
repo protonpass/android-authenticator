@@ -22,6 +22,7 @@ import android.graphics.Bitmap
 import android.graphics.ImageFormat
 import android.graphics.Rect
 import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageInfo
 import androidx.camera.core.ImageProxy
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.BinaryBitmap
@@ -34,6 +35,8 @@ import com.google.zxing.common.GlobalHistogramBinarizer
 import com.google.zxing.common.HybridBinarizer
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
+import proton.android.authenticator.shared.common.logs.AuthenticatorLogger
+import zxingcpp.BarcodeReader
 
 class QrCodeAnalyzer(
     private val previewWidthProvider: () -> Float = { 0f },
@@ -52,6 +55,25 @@ class QrCodeAnalyzer(
         )
     }
 
+    // Lazy so the native library is only loaded when a frame is decoded.
+    private val zxingCppReader by lazy {
+        BarcodeReader(
+            BarcodeReader.Options(
+                formats = setOf(BarcodeReader.Format.QR_CODE),
+                tryHarder = true,
+                tryInvert = true,
+                // Off: it gained 13 reads on the camera-frame corpus but has not been tried on real cameras.
+                tryDownscale = false,
+                textMode = BarcodeReader.TextMode.PLAIN
+            )
+        )
+    }
+
+    // Reads the frame with zxing-cpp. Overridden in unit tests, which cannot load the native library.
+    internal var zxingCppRead: (ImageProxy) -> String? = { imageProxy ->
+        zxingCppReader.read(imageProxy).firstNotNullOfOrNull { result -> result.text }
+    }
+
     private val supportedQrCodeImageFormats = setOf(
         ImageFormat.YUV_420_888,
         ImageFormat.YUV_422_888,
@@ -60,14 +82,21 @@ class QrCodeAnalyzer(
 
     override fun analyze(imageProxy: ImageProxy) {
         if (imageProxy.format !in supportedQrCodeImageFormats) {
+            AuthenticatorLogger.w(
+                TAG,
+                "Dropped analysis frame: unsupported format ${imageProxy.format} " +
+                    "(${imageProxy.width}x${imageProxy.height})"
+            )
             imageProxy.close()
             return
         }
 
-        val qrCodeSource = calculateQrScanSource(imageProxy)
+        val cropRect = calculateQrCropRect(imageProxy)
 
         try {
-            val qrCodeValue = tryDecode(qrCodeSource) ?: return
+            val qrCodeValue = tryDecodeWithZxingCpp(imageProxy, cropRect)
+                ?: tryDecode(calculateQrScanSource(imageProxy, cropRect))
+                ?: return
             val qrCodeBytes = convertBitmapToByteArray(imageProxy.toBitmap())
             onQrCodeScanned(qrCodeValue, qrCodeBytes)
         } finally {
@@ -79,6 +108,24 @@ class QrCodeAnalyzer(
         val stream = ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.PNG, IMAGE_QUALITY, stream)
         return stream.toByteArray()
+    }
+
+    // zxing-cpp reads the Y plane of the cropped frame; ZXing Java stays as the fallback.
+    internal fun tryDecodeWithZxingCpp(imageProxy: ImageProxy, cropRect: Rect): String? {
+        val originalCropRect = imageProxy.cropRect
+        imageProxy.setCropRect(cropRect)
+
+        return try {
+            zxingCppRead(UnrotatedImageProxy(imageProxy))
+        } catch (_: IllegalArgumentException) {
+            null
+        } catch (_: IllegalStateException) {
+            null
+        } catch (_: LinkageError) {
+            null
+        } finally {
+            imageProxy.setCropRect(originalCropRect)
+        }
     }
 
     private fun tryDecode(source: LuminanceSource): String? {
@@ -99,8 +146,7 @@ class QrCodeAnalyzer(
         }
     }
 
-    private fun calculateQrScanSource(imageProxy: ImageProxy): LuminanceSource {
-        val yPlane = imageProxy.planes.first()
+    private fun calculateQrCropRect(imageProxy: ImageProxy): Rect {
         val sourceWidth = imageProxy.width
         val sourceHeight = imageProxy.height
         val cutoutRect = cutoutRectProvider()
@@ -119,12 +165,17 @@ class QrCodeAnalyzer(
                 sourceHeight = sourceHeight
             )
         )
-        val cropRect = crop.toAndroidRect()
+
+        return crop.toAndroidRect()
+    }
+
+    private fun calculateQrScanSource(imageProxy: ImageProxy, cropRect: Rect): LuminanceSource {
+        val yPlane = imageProxy.planes.first()
 
         return PlanarYUVLuminanceSource(
             yPlane.buffer.toByteArray(),
             yPlane.rowStride,
-            sourceHeight,
+            imageProxy.height,
             cropRect.left,
             cropRect.top,
             cropRect.width(),
@@ -140,6 +191,8 @@ class QrCodeAnalyzer(
     }
 
     companion object {
+
+        private const val TAG = "QrCodeAnalyzer"
 
         private const val IMAGE_QUALITY = 100
         internal const val SCAN_WINDOW_SIZE_RATIO = 0.7f
@@ -222,6 +275,19 @@ class QrCodeAnalyzer(
 
     }
 
+}
+
+// The frame is handed to zxing-cpp as if it were upright: the crop rect is in buffer coordinates and
+// QR codes are rotation invariant.
+// Do not pass the real rotationDegrees through: with rotation 90 zxing-cpp 3.1.1 hangs in native code
+// (uninterruptible, so the ZXing Java fallback would never run) on the camera frame built from
+// boofcv-damaged/image035 (384x640, crop Rect(19, 32 - 364, 608)); with rotation 0 the same frame returns
+// without hanging. Guarded by QrCodeAnalyzerTest.
+internal class UnrotatedImageProxy(private val delegate: ImageProxy) : ImageProxy by delegate {
+
+    override fun getImageInfo(): ImageInfo = object : ImageInfo by delegate.imageInfo {
+        override fun getRotationDegrees(): Int = 0
+    }
 }
 
 internal data class PreviewSourceCropInput(

@@ -101,7 +101,7 @@ fun HomeScanScreen(
             onCloseClick = onCloseClick,
             onPermissionRequested = ::onCameraPermissionRequested,
             onPermissionRequired = onPermissionRequired,
-            onQrCodeScanned = ::onCreateEntry
+            onQrCodeScanned = ::onCameraQrScanned
         )
     }
 }

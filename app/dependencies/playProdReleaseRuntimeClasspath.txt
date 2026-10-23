@@ -11,12 +11,12 @@ androidx.arch.core:core-runtime:2.2.0
 androidx.autofill:autofill:1.0.0
 androidx.biometric:biometric:1.4.0-alpha04
 androidx.browser:browser:1.7.0
-androidx.camera.featurecombinationquery:featurecombinationquery:1.5.0
-androidx.camera:camera-camera2:1.5.0
-androidx.camera:camera-core:1.5.0
-androidx.camera:camera-lifecycle:1.5.0
-androidx.camera:camera-video:1.5.0
-androidx.camera:camera-view:1.5.0
+androidx.camera.featurecombinationquery:featurecombinationquery:1.5.2
+androidx.camera:camera-camera2:1.5.2
+androidx.camera:camera-core:1.5.2
+androidx.camera:camera-lifecycle:1.5.2
+androidx.camera:camera-video:1.5.2
+androidx.camera:camera-view:1.5.2
 androidx.cardview:cardview:1.0.0
 androidx.collection:collection-jvm:1.5.0
 androidx.collection:collection-ktx:1.5.0
@@ -212,6 +212,7 @@ io.coil-kt:coil-svg:2.4.0
 io.coil-kt:coil:2.7.0
 io.github.reactivecircus.cache4k:cache4k-jvm:0.13.0
 io.github.reactivecircus.cache4k:cache4k:0.13.0
+io.github.zxing-cpp:android:3.1.1
 io.matthewnelson.encoding:base32-jvm:2.3.1
 io.matthewnelson.encoding:base32:2.3.1
 io.matthewnelson.encoding:core-jvm:2.3.1

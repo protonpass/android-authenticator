@@ -22,8 +22,8 @@ import android.net.Uri
 
 interface QrScanner {
 
-    suspend fun scan(uri: Uri): String?
+    suspend fun scan(uri: Uri): QrScanResult
 
-    suspend fun scan(bytes: ByteArray): String?
+    suspend fun scan(bytes: ByteArray): QrScanResult
 
 }

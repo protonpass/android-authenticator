@@ -33,6 +33,7 @@ import proton.android.authenticator.shared.common.domain.models.MimeType
 import proton.android.authenticator.shared.common.domain.providers.MimeTypeProvider
 import proton.android.authenticator.shared.common.domain.providers.TimeProvider
 import proton.android.authenticator.shared.common.domain.scanners.QrScanner
+import proton.android.authenticator.shared.common.domain.scanners.valueOrEmpty
 import proton.android.authenticator.shared.common.logs.AuthenticatorLogger
 import proton.android.authenticator.shared.crypto.domain.contexts.EncryptionContextProvider
 import proton.android.authenticator.shared.crypto.domain.tags.EncryptionTag
@@ -58,7 +59,7 @@ internal class EntriesImporter @Inject constructor(
     ): List<AuthenticatorEntryModel> = when (importType) {
         EntryImportType.Google -> {
             qrScanner.scan(bytes = contentBytes.toByteArray())
-                .orEmpty()
+                .valueOrEmpty()
                 .let(authenticatorImporter::importFromGoogleQr)
                 .entries
         }
@@ -94,7 +95,7 @@ internal class EntriesImporter @Inject constructor(
             EntryImportType.ProtonPass ->
                 contentBinary = fileReader.readBinary(contentUri.toString(), MAX_ZIP_SIZE)
 
-            EntryImportType.Google -> content = qrScanner.scan(contentUri).orEmpty()
+            EntryImportType.Google -> content = qrScanner.scan(contentUri).valueOrEmpty()
 
             else -> content = fileReader.readText(
                 path = contentUri.toString(),

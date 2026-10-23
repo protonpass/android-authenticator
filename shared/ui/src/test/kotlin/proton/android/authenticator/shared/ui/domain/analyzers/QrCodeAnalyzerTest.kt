@@ -1,12 +1,18 @@
 package proton.android.authenticator.shared.ui.domain.analyzers
 
+import android.graphics.Rect
+import androidx.camera.core.ImageInfo
+import androidx.camera.core.ImageProxy
 import com.google.zxing.LuminanceSource
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.qrcode.QRCodeWriter
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.lang.reflect.Proxy
 
 class QrCodeAnalyzerTest {
 
@@ -139,6 +145,91 @@ class QrCodeAnalyzerTest {
         assertEquals(180, crop.top)
         assertEquals(1160, crop.right)
         assertEquals(719, crop.bottom)
+    }
+
+    // zxing-cpp 3.1.1 hangs in native code when it is given rotation 90 (see UnrotatedImageProxy).
+    @Test
+    fun `zxing-cpp never receives the real frame rotation`() {
+        listOf(90, 180, 270).forEach { frameRotation ->
+            val analyzer = QrCodeAnalyzer { _, _ -> }
+            var receivedRotation: Int? = null
+            analyzer.zxingCppRead = { proxy ->
+                receivedRotation = proxy.imageInfo.rotationDegrees
+                null
+            }
+
+            analyzer.tryDecodeWithZxingCpp(createImageProxy(frameRotation, Rect()), Rect())
+
+            assertEquals("frame rotation $frameRotation", 0, receivedRotation)
+        }
+    }
+
+    @Test
+    fun `zxing-cpp reads the requested crop and the original crop is restored`() {
+        val originalCrop = Rect()
+        val requestedCrop = Rect()
+        val analyzer = QrCodeAnalyzer { _, _ -> }
+        var cropSeenByReader: Rect? = null
+        analyzer.zxingCppRead = { proxy ->
+            cropSeenByReader = proxy.cropRect
+            "payload"
+        }
+        val currentCrops = mutableListOf(originalCrop)
+
+        val result = analyzer.tryDecodeWithZxingCpp(createImageProxy(90, originalCrop, currentCrops), requestedCrop)
+
+        assertEquals("payload", result)
+        assertSame(requestedCrop, cropSeenByReader)
+        assertSame(originalCrop, currentCrops.last())
+    }
+
+    @Test
+    fun `zxing-cpp failure restores the original crop and falls through`() {
+        val originalCrop = Rect()
+        val analyzer = QrCodeAnalyzer { _, _ -> }
+        analyzer.zxingCppRead = { error("native failure") }
+        val currentCrops = mutableListOf(originalCrop)
+
+        val result = analyzer.tryDecodeWithZxingCpp(createImageProxy(90, originalCrop, currentCrops), Rect())
+
+        assertNull(result)
+        assertSame(originalCrop, currentCrops.last())
+    }
+
+    private fun createImageProxy(
+        rotationDegrees: Int,
+        initialCrop: Rect,
+        crops: MutableList<Rect> = mutableListOf(initialCrop)
+    ): ImageProxy {
+        val imageInfo = Proxy.newProxyInstance(
+            javaClass.classLoader,
+            arrayOf(ImageInfo::class.java)
+        ) { _, method, _ ->
+            when (method.name) {
+                "getRotationDegrees" -> rotationDegrees
+                else -> defaultValueFor(method.returnType)
+            }
+        } as ImageInfo
+
+        return Proxy.newProxyInstance(
+            javaClass.classLoader,
+            arrayOf(ImageProxy::class.java)
+        ) { _, method, args ->
+            when (method.name) {
+                "getImageInfo" -> imageInfo
+                "getCropRect" -> crops.last()
+                "setCropRect" -> crops.add(args[0] as Rect).let { }
+                else -> defaultValueFor(method.returnType)
+            }
+        } as ImageProxy
+    }
+
+    private fun defaultValueFor(type: Class<*>): Any? = when (type) {
+        Int::class.javaPrimitiveType -> 0
+        Long::class.javaPrimitiveType -> 0L
+        Boolean::class.javaPrimitiveType -> false
+        Float::class.javaPrimitiveType -> 0f
+        else -> null
     }
 
     private fun createInvertedQrSource(payload: String): LuminanceSource {

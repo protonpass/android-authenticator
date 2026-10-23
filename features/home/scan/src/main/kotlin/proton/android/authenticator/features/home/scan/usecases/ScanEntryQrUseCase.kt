@@ -19,11 +19,12 @@
 package proton.android.authenticator.features.home.scan.usecases
 
 import android.net.Uri
+import proton.android.authenticator.shared.common.domain.scanners.QrScanResult
 import proton.android.authenticator.shared.common.domain.scanners.QrScanner
 import javax.inject.Inject
 
 internal class ScanEntryQrUseCase @Inject constructor(private val qrScanner: QrScanner) {
 
-    internal suspend operator fun invoke(uri: Uri): String? = qrScanner.scan(uri)
+    internal suspend operator fun invoke(uri: Uri): QrScanResult = qrScanner.scan(uri)
 
 }

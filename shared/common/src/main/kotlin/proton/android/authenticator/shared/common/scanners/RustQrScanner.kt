@@ -23,49 +23,77 @@ import android.net.Uri
 import kotlinx.coroutines.withContext
 import proton.android.authenticator.commonrust.QrCodeScannerInterface
 import proton.android.authenticator.shared.common.domain.dispatchers.AppDispatchers
+import proton.android.authenticator.shared.common.domain.scanners.QrScanResult
 import proton.android.authenticator.shared.common.domain.scanners.QrScanner
 import proton.android.authenticator.shared.common.logs.AuthenticatorLogger
-import java.io.FileNotFoundException
-import java.io.IOException
 import java.io.InputStream
 import javax.inject.Inject
 
 internal class RustQrScanner @Inject constructor(
     private val appDispatchers: AppDispatchers,
     private val contentResolver: ContentResolver,
-    private val qrCodeScanner: QrCodeScannerInterface
+    private val zxingCppQrDecoder: ZxingCppQrDecoder,
+    private val qrCodeScanner: QrCodeScannerInterface,
+    private val qrScanRetryImages: QrScanRetryImages
 ) : QrScanner {
 
-    override suspend fun scan(uri: Uri): String? = withContext(appDispatchers.io) {
-        try {
-            contentResolver.openInputStream(uri)
-                ?.use(InputStream::readBytes)
-                ?.let { imageByteArray -> scan(bytes = imageByteArray) }
-        } catch (error: FileNotFoundException) {
-            AuthenticatorLogger.w(TAG, "There was an error while scanning the QR code: FileNotFoundException")
-            AuthenticatorLogger.w(TAG, error)
+    override suspend fun scan(uri: Uri): QrScanResult = withContext(appDispatchers.io) {
+        runCatching {
+            contentResolver.openInputStream(uri)?.use(InputStream::readBytes)
+        }.fold(
+            onSuccess = { imageByteArray ->
+                when (imageByteArray) {
+                    null -> QrScanResult.ReadError(cause = MISSING_IMAGE_CONTENT)
+                    else -> scan(bytes = imageByteArray)
+                }
+            },
+            onFailure = { error ->
+                AuthenticatorLogger.w(TAG, error, "There was an error while reading the QR code image")
 
-            null
-        } catch (error: IOException) {
-            AuthenticatorLogger.w(TAG, "There was an error while scanning the QR code: IOException")
-            AuthenticatorLogger.w(TAG, error)
+                QrScanResult.ReadError(cause = error.javaClass.simpleName)
+            }
+        )
+    }
 
-            null
-        } catch (error: SecurityException) {
-            AuthenticatorLogger.w(TAG, "There was an error while scanning the QR code: SecurityException")
-            AuthenticatorLogger.w(TAG, error)
+    override suspend fun scan(bytes: ByteArray): QrScanResult = withContext(appDispatchers.default) {
+        (
+            scanWithZxingCpp(bytes)
+                ?: qrCodeScanner.scanQrCode(image = bytes)
+                    ?.also { AuthenticatorLogger.i(TAG, "Decoded QR code with the Rust decoder fallback") }
+                ?: scanRetryImages(bytes)
+            )
+            ?.let(QrScanResult::Decoded)
+            ?: QrScanResult.NotFound
+    }
 
-            null
+    // A zxing-cpp failure must not skip the Rust decoder fallback.
+    private fun scanWithZxingCpp(bytes: ByteArray): String? = try {
+        zxingCppQrDecoder.decode(bytes)
+    } catch (error: IllegalArgumentException) {
+        logZxingCppFailure(error)
+    } catch (error: IllegalStateException) {
+        logZxingCppFailure(error)
+    }
+
+    private fun logZxingCppFailure(error: RuntimeException): String? {
+        AuthenticatorLogger.w(TAG, "zxing-cpp failed to decode the QR code")
+        AuthenticatorLogger.w(TAG, error)
+
+        return null
+    }
+
+    private fun scanRetryImages(bytes: ByteArray): String? = qrScanRetryImages.from(bytes)
+        .withIndex()
+        .firstNotNullOfOrNull { (index, retryImage) ->
+            qrCodeScanner.scanQrCode(image = retryImage)
+                ?.also { AuthenticatorLogger.i(TAG, "Decoded QR code on retry image ${index + 1}") }
         }
-    }
-
-    override suspend fun scan(bytes: ByteArray): String? = withContext(appDispatchers.default) {
-        qrCodeScanner.scanQrCode(image = bytes)
-    }
 
     private companion object {
 
         private const val TAG = "RustQrScanner"
+
+        private const val MISSING_IMAGE_CONTENT = "MissingImageContent"
 
     }
 

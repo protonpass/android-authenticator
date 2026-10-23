@@ -8,6 +8,10 @@ plugins {
 
 android {
     namespace = "proton.android.authenticator.shared.ui"
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 androidComponents {
@@ -26,11 +30,13 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.coil)
     implementation(libs.coil.compose)
+    implementation(projects.shared.common)
     implementation(libs.core.presentation.compose)
     implementation(libs.hilt.android)
     implementation(libs.kotlinx.datetime)
     implementation(libs.reorderable)
     implementation(libs.zxing.core)
+    implementation(libs.zxing.cpp)
     implementation(platform(libs.androidx.compose.bom))
 
     ksp(libs.hilt.compiler)

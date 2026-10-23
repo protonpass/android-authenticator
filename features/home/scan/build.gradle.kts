@@ -21,4 +21,8 @@ dependencies {
 
     implementation(projects.business.appLock)
     implementation(projects.business.entries)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.mockk)
 }
