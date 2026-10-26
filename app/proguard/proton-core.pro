@@ -24,3 +24,9 @@
 # Core reports crashes to the shared Account Sentry project, which has no mapping for this app:
 # allow shrinking and optimisation over core, but pin its names.
 -keep,allowshrinking,allowoptimization,allowaccessmodification class me.proton.core.** { *; }
+
+# Retrofit reads these only through the generic signature of core's API interfaces
+# (e.g. Continuation<? super SetupInitialKeysResponse>). R8 does not count that as a use,
+# removes the class and the signature degrades to Object, so the call fails at runtime.
+-keep class me.proton.core.**.response.** { *; }
+-keep class me.proton.core.**.request.** { *; }
