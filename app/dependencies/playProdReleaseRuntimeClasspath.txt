@@ -221,7 +221,7 @@ io.sentry:sentry-android-core:7.21.0
 io.sentry:sentry:7.21.0
 jakarta.inject:jakarta.inject-api:2.0.1
 javax.inject:javax.inject:1
-me.proton.authenticator.common:lib:1.7.2
+me.proton.authenticator.common:lib:2.3.3
 me.proton.core:account-dagger:36.8.0
 me.proton.core:account-data:36.8.0
 me.proton.core:account-domain:36.8.0
