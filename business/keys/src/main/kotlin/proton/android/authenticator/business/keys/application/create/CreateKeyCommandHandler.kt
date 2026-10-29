@@ -33,7 +33,7 @@ internal class CreateKeyCommandHandler @Inject constructor(
 
     override suspend fun handle(command: CreateKeyCommand): Answer<Unit, CreateKeyReason> = try {
         creator.create(userId = command.userId)
-        AuthenticatorLogger.i(TAG, "Successfully created key for user: ${command.userId}")
+        AuthenticatorLogger.i(TAG, "Successfully created key")
         Answer.Success(Unit)
     } catch (exception: ApiException) {
         if (exception.getErrorCode() == ERROR_CODE_KEY_ALREADY_EXISTS) {

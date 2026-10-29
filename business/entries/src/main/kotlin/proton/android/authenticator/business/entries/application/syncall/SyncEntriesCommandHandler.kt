@@ -41,7 +41,7 @@ internal class SyncEntriesCommandHandler @Inject constructor(
             )
         }.fold(
             onSuccess = { undecryptableCount ->
-                AuthenticatorLogger.i(TAG, "Successfully synced entries for user: ${command.userId}")
+                AuthenticatorLogger.i(TAG, "Successfully synced entries")
                 Answer.Success(undecryptableCount)
             },
             onFailure = { throwable: Throwable ->

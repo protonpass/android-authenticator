@@ -171,9 +171,6 @@ internal class EntriesImporter @Inject constructor(
         }.let { result ->
             if (result.errors.isNotEmpty()) {
                 AuthenticatorLogger.w(TAG, "Found ${result.errors.size} errors on import from $importType")
-                for (error in result.errors) {
-                    AuthenticatorLogger.w(TAG, "Import error: [context=${error.context}] [message=${error.message}]")
-                }
             }
             result.entries
         }

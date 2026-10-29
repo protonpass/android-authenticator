@@ -31,6 +31,7 @@ import proton.android.authenticator.shared.common.domain.constants.CharacterCons
 import proton.android.authenticator.shared.common.domain.dispatchers.AppDispatchers
 import proton.android.authenticator.shared.common.domain.logs.LogsFileProvider
 import proton.android.authenticator.shared.common.logs.AuthenticatorLogger
+import proton.android.authenticator.shared.common.logs.tailLogEntriesNewestFirst
 import java.io.File
 import java.io.IOException
 import javax.inject.Inject
@@ -50,8 +51,7 @@ internal class CacheFileLogsRepository @Inject constructor(
                     logsFile to withContext(appDispatchers.io) {
                         logsFile.bufferedReader().use { reader ->
                             reader.readLines()
-                                .takeLast(LOGS_TAIL_SIZE)
-                                .reversed()
+                                .tailLogEntriesNewestFirst(entriesCount = LOGS_TAIL_SIZE)
                                 .joinToString(separator = CharacterConstants.NEW_LINE)
                         }
                     }

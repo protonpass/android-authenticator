@@ -68,19 +68,7 @@ internal class AuthenticatorLogsFileTreeProvider @Inject constructor(
                         logsFile.copyTo(tempLogsFile, overwrite = true)
                     }
                     ?.also { (logsFile, tempLogsFile) ->
-                        tempLogsFile.bufferedReader().use { tempReader ->
-                            var lines = tempReader.lines().count()
-
-                            logsFile.bufferedWriter().use { logsWriter ->
-                                tempReader.forEachLine { tempLogLine ->
-                                    if (lines < LOG_ROTATION_MAX_LINES) {
-                                        logsWriter.appendLine(tempLogLine)
-                                    }
-                                    lines--
-                                }
-                                logsWriter.flush()
-                            }
-                        }
+                        tempLogsFile.copyNewestLinesTo(logsFile, LOG_ROTATION_MAX_LINES)
                     }
                     ?.also { (_, tempLogsFile) ->
                         tempLogsFile.delete()
@@ -131,7 +119,9 @@ internal class AuthenticatorLogsFileTreeProvider @Inject constructor(
         .toJavaInstant()
         .let(dateTimeFormatter::format)
         .let { logTime ->
-            "$logTime ${priority.priorityChar()}: ${tag ?: LOG_TAG_DEFAULT} - $message"
+            val safeTag = (tag ?: LOG_TAG_DEFAULT).escapeControlCharacters()
+            val safeMessage = PrivacySanitizer.sanitize(message).escapeControlCharacters()
+            "$logTime ${priority.priorityChar()}: $safeTag - $safeMessage"
         }
 
     private fun Int.priorityChar(): Char = when (this) {
