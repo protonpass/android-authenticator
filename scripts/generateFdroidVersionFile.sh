@@ -28,7 +28,7 @@ VERSION=$1
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 REPO_ROOT=$(echo "${SCRIPT_DIR}" | sed 's:scripts::g')
 
-VERSION_CODE=$("${REPO_ROOT}/scripts/versionCode.sh" "${VERSION}")
+VERSION_CODE=$("${REPO_ROOT}/scripts/versionCode.sh" "${VERSION}") || exit 1
 
 echo -e "versionName=${VERSION}\nversionCode=${VERSION_CODE}" > metadata/fdroid_version.txt
 

@@ -24,6 +24,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,52 +53,11 @@ fun HighlightText(
             overflow
         )
     ) {
-        buildAnnotatedString {
-            if (highlightedText.isEmpty()) {
-                append(text)
-
-                return@buildAnnotatedString
-            }
-
-            val lowerCaseText = text.lowercase()
-            val lowerCaseHighlightedText = highlightedText.lowercase()
-
-            if (!lowerCaseText.contains(lowerCaseHighlightedText)) {
-                append(text)
-
-                return@buildAnnotatedString
-            }
-
-            var currentIndex = 0
-            var startIndex: Int
-
-            val highlightedStyle = textStyle.copy(color = highlightedTextColor).toSpanStyle()
-
-            while (true) {
-                startIndex = lowerCaseText.indexOf(lowerCaseHighlightedText, currentIndex)
-
-                if (startIndex == -1) {
-                    break
-                }
-
-                val endIndex = startIndex.plus(lowerCaseHighlightedText.length)
-
-                // Append text before the highlight
-                append(text.substring(currentIndex, startIndex))
-
-                // Append highlighted text
-                withStyle(style = highlightedStyle) {
-                    append(text.substring(startIndex, endIndex))
-                }
-
-                currentIndex = endIndex
-            }
-
-            // Append any remaining text after the last highlight
-            if (currentIndex < text.length) {
-                append(text.substring(currentIndex, text.length))
-            }
-        }
+        buildHighlightedText(
+            text = text,
+            highlightedText = highlightedText,
+            highlightedStyle = textStyle.copy(color = highlightedTextColor).toSpanStyle()
+        )
     }
 
     Text(
@@ -107,4 +68,50 @@ fun HighlightText(
         overflow = overflow,
         style = textStyle
     )
+}
+
+internal fun buildHighlightedText(
+    text: String,
+    highlightedText: String,
+    highlightedStyle: SpanStyle
+): AnnotatedString = buildAnnotatedString {
+    if (highlightedText.isEmpty()) {
+        append(text)
+
+        return@buildAnnotatedString
+    }
+
+    if (!text.contains(highlightedText, ignoreCase = true)) {
+        append(text)
+
+        return@buildAnnotatedString
+    }
+
+    var currentIndex = 0
+    var startIndex: Int
+
+    while (true) {
+        startIndex = text.indexOf(highlightedText, currentIndex, ignoreCase = true)
+
+        if (startIndex == -1) {
+            break
+        }
+
+        val endIndex = startIndex.plus(highlightedText.length)
+
+        // Append text before the highlight
+        append(text.substring(currentIndex, startIndex))
+
+        // Append highlighted text
+        withStyle(style = highlightedStyle) {
+            append(text.substring(startIndex, endIndex))
+        }
+
+        currentIndex = endIndex
+    }
+
+    // Append any remaining text after the last highlight
+    if (currentIndex < text.length) {
+        append(text.substring(currentIndex, text.length))
+    }
 }

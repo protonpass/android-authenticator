@@ -25,6 +25,11 @@ fi
 
 VERSION=$1
 
+if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "Invalid version '${VERSION}'. Expected MAJOR.MINOR.PATCH" >&2
+    exit 1
+fi
+
 MAJOR=$(echo "$VERSION" | cut -d. -f1)
 MINOR=$(echo "$VERSION" | cut -d. -f2)
 PATCH=$(echo "$VERSION" | cut -d. -f3)

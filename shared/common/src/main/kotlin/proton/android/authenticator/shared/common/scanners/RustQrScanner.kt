@@ -26,6 +26,8 @@ import proton.android.authenticator.shared.common.domain.dispatchers.AppDispatch
 import proton.android.authenticator.shared.common.domain.scanners.QrScanResult
 import proton.android.authenticator.shared.common.domain.scanners.QrScanner
 import proton.android.authenticator.shared.common.logs.AuthenticatorLogger
+import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.io.InputStream
 import javax.inject.Inject
 
@@ -39,7 +41,7 @@ internal class RustQrScanner @Inject constructor(
 
     override suspend fun scan(uri: Uri): QrScanResult = withContext(appDispatchers.io) {
         runCatching {
-            contentResolver.openInputStream(uri)?.use(InputStream::readBytes)
+            contentResolver.openInputStream(uri)?.use(::readLimited)
         }.fold(
             onSuccess = { imageByteArray ->
                 when (imageByteArray) {
@@ -50,9 +52,32 @@ internal class RustQrScanner @Inject constructor(
             onFailure = { error ->
                 AuthenticatorLogger.w(TAG, error, "There was an error while reading the QR code image")
 
-                QrScanResult.ReadError(cause = error.javaClass.simpleName)
+                QrScanResult.ReadError(
+                    cause = when (error) {
+                        is ImageTooLargeException -> IMAGE_TOO_LARGE
+                        else -> error.javaClass.simpleName
+                    }
+                )
             }
         )
+    }
+
+    private fun readLimited(inputStream: InputStream): ByteArray {
+        val outputStream = ByteArrayOutputStream()
+        val buffer = ByteArray(BUFFER_SIZE)
+        var total = 0
+        while (true) {
+            val bytesRead = inputStream.read(buffer)
+            if (bytesRead == -1) {
+                break
+            }
+            total += bytesRead
+            if (total > MAX_IMAGE_SIZE_BYTES) {
+                throw ImageTooLargeException()
+            }
+            outputStream.write(buffer, 0, bytesRead)
+        }
+        return outputStream.toByteArray()
     }
 
     override suspend fun scan(bytes: ByteArray): QrScanResult = withContext(appDispatchers.default) {
@@ -95,6 +120,14 @@ internal class RustQrScanner @Inject constructor(
 
         private const val MISSING_IMAGE_CONTENT = "MissingImageContent"
 
+        private const val IMAGE_TOO_LARGE = "ImageTooLarge"
+
+        private const val BUFFER_SIZE = 8 * 1024
+
+        private const val MAX_IMAGE_SIZE_BYTES = 20 * 1024 * 1024
+
     }
 
 }
+
+private class ImageTooLargeException : IOException("QR code image exceeds the maximum allowed size")

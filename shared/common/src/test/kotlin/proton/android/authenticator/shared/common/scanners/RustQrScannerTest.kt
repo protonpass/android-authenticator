@@ -26,9 +26,11 @@ import io.mockk.verify
 import java.io.ByteArrayInputStream
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.io.InputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import proton.android.authenticator.commonrust.QrCodeScannerInterface
 import proton.android.authenticator.shared.common.domain.dispatchers.AppDispatchers
@@ -64,6 +66,28 @@ class RustQrScannerTest {
         val result = runBlocking { scanner.scan(uri) }
 
         assertEquals(QrScanResult.Decoded(DECODED_URI), result)
+    }
+
+    @Test
+    fun reportsReadErrorAndStopsReadingWhenTheImageExceedsTheSizeCap() {
+        val endlessStream = object : InputStream() {
+            var bytesServed = 0L
+
+            override fun read(): Int = 0.also { bytesServed++ }
+
+            override fun read(
+                b: ByteArray,
+                off: Int,
+                len: Int
+            ): Int = len.also { bytesServed += it }
+        }
+        every { contentResolver.openInputStream(uri) } returns endlessStream
+
+        val result = runBlocking { scanner.scan(uri) }
+
+        assertEquals(QrScanResult.ReadError("ImageTooLarge"), result)
+        assertTrue(endlessStream.bytesServed <= 21L * 1024 * 1024)
+        verify(exactly = 0) { qrCodeScanner.scanQrCode(any()) }
     }
 
     @Test
