@@ -25,7 +25,7 @@ kotlinxCollectionsVersion = "0.3.7"
 kotlinxCoroutinesVersion = "1.10.2"
 mockkVersion = "1.13.13"
 kotlinxSerializationVersion = "1.9.0"
-kotlixDatetimeVersion = "0.6.2"
+kotlinxDatetimeVersion = "0.6.2"
 kspVersion = "2.3.6"
 paparazziVersion = "2.0.0-alpha02"
 showkaseVersion = "1.0.5"
@@ -144,7 +144,7 @@ junit = { group = "junit", name = "junit", version.ref = "junit" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutinesVersion" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockkVersion" }
 kotlinx-collections = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "kotlinxCollectionsVersion" }
-kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlixDatetimeVersion" }
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetimeVersion" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerializationVersion" }
 protobuf-lite = { module = "com.google.protobuf:protobuf-kotlin-lite", version.ref = "protobufVersion" }
 protobuf-protoc = { module = "com.google.protobuf:protoc", version.ref = "protobufVersion" }

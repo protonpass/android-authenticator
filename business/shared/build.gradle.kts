@@ -1,5 +1,4 @@
 import com.google.protobuf.gradle.id
-import org.gradle.internal.extensions.stdlib.capitalized
 
 plugins {
     id("proton.android.authenticator.plugins.libraries.android")
@@ -48,7 +47,7 @@ protobuf {
 androidComponents {
     onVariants(selector().all()) { variant ->
         afterEvaluate {
-            val capName = variant.name.capitalized()
+            val capName = variant.name.replaceFirstChar { it.uppercase() }
 
             tasks.named("ksp${capName}Kotlin").configure {
                 dependsOn("generate${capName}Proto")
