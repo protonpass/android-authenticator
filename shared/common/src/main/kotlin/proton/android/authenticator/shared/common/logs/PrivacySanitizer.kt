@@ -34,6 +34,18 @@ object PrivacySanitizer {
 
     private val emailRegex = Regex("""[A-Za-z0-9._%+-]+(?:@|%40)[A-Za-z0-9.-]+\.[A-Za-z]{2,}""")
 
+    // Truncated auth tokens in request logs (e.g., "(auth rnpuu...)")
+    private val authFragmentRegex = Regex("""\(auth\s+[A-Za-z0-9_-]+\.\.\.""", RegexOption.IGNORE_CASE)
+
+    // URL query strings (e.g., "?SomeParam=value&Other=1"); queries already carrying a
+    // precise redaction marker keep their finer-grained form.
+    private val queryStringRegex = Regex("""\?[^\s]+""")
+
+    // A value that is exactly one marker, e.g. "[REDACTED]" or "[EMAIL_REDACTED]".
+    private val redactionMarkerRegex = Regex("""\[[A-Z_]*REDACTED]""")
+
+    private const val TRAILING_SEPARATORS = ";,)'"
+
     // Covers `key=value` (query strings, toString dumps), `"key":"value"` (JSON) and
     // `key: "value"` (Debug output). Unquoted values end at a structural delimiter, not at
     // whitespace, so names such as "Proton AG" are redacted whole; trailing free text after
@@ -47,5 +59,19 @@ object PrivacySanitizer {
         .replace(otpUriRegex, OTP_URI_REDACTED)
         .replace(sensitiveFieldRegex) { match -> "${match.groupValues[1]}$REDACTED" }
         .replace(emailRegex, EMAIL_REDACTED)
+        .replace(authFragmentRegex, "(auth $REDACTED")
+        .replace(queryStringRegex) { match ->
+            val redacted = match.value.drop(1).split('&').joinToString("&") { param ->
+                val key = param.substringBefore('=')
+                val value = param.substringAfter('=', "")
+                if (value.isEmpty() || redactionMarkerRegex.matches(value)) {
+                    param
+                } else {
+                    val suffix = value.takeLastWhile { it in TRAILING_SEPARATORS }
+                    if (value.length == suffix.length) param else "$key=$REDACTED$suffix"
+                }
+            }
+            "?$redacted"
+        }
 
 }

@@ -88,6 +88,52 @@ internal class PrivacySanitizerTest {
     }
 
     @Test
+    fun `truncated auth token fragments are redacted`() {
+        val message = "GET https://account-api.proton.me/core/v4/pushes/active (auth rnpuu...)"
+
+        assertEquals(
+            "GET https://account-api.proton.me/core/v4/pushes/active (auth [REDACTED])",
+            PrivacySanitizer.sanitize(message)
+        )
+    }
+
+    @Test
+    fun `url query strings are redacted whole`() {
+        val message = "GET https://account-api.proton.me/core/v4/images/logo?Domain=www.amazon.ca&Size=64"
+
+        assertEquals(
+            "GET https://account-api.proton.me/core/v4/images/logo?Domain=[REDACTED]&Size=[REDACTED]",
+            PrivacySanitizer.sanitize(message)
+        )
+    }
+
+    @Test
+    fun `precisely redacted query values are preserved`() {
+        val message = "url https://example.com/api?issuer=[REDACTED]&Size=64"
+
+        assertEquals(
+            "url https://example.com/api?issuer=[REDACTED]&Size=[REDACTED]",
+            PrivacySanitizer.sanitize(message)
+        )
+    }
+
+    @Test
+    fun `a sensitive key in the query does not vouch for the other parameters`() {
+        assertEquals(
+            "logo?Domain=[REDACTED]&name=[REDACTED]",
+            PrivacySanitizer.sanitize("logo?Domain=www.example.com&name=x")
+        )
+    }
+
+    @Test
+    fun `a value only partly redacted is redacted whole`() {
+        assertEquals(
+            "api?q=[REDACTED]",
+            PrivacySanitizer.sanitize("api?q=www.example.com,a@b.com")
+        )
+    }
+
+    @Test
     fun `sanitizing twice gives the same result`() {
         val inputs = listOf(
             "issuer=Acme, jane@example.com otpauth://totp/x?secret=A",
