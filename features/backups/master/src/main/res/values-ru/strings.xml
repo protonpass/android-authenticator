@@ -32,15 +32,15 @@
   <string name="backups_last_backup_description" comment="Placeholder will be replaced with the date of the last backup (e.g. Last backup: Today, 11:42)">Последняя резервная копия: %1$s</string>
   <plurals name="backups_backup_count_description">
     <item quantity="one">Сохраняется только последняя резервная копия.</item>
-    <item quantity="few">Only the last %1$d backups are kept.</item>
-    <item quantity="many">Only the last %1$d backups are kept.</item>
-    <item quantity="other">Only the last %1$d backups are kept.</item>
+    <item quantity="few">Сохраняются только последние %1$d резервные копии.</item>
+    <item quantity="many">Сохраняются только последние %1$d резервных копий.</item>
+    <item quantity="other">Сохраняются только последние %1$d резервные копии.</item>
   </plurals>
   <string name="backups_snackbar_message_backup_success">Резервная копия успешно создана</string>
   <string name="backups_snackbar_message_update_error">Произошла ошибка при обновлении конфигурации резервного копирования</string>
-  <string name="backups_snackbar_message_folder_not_supported">This folder doesn\'t support backups. Please select a different location.</string>
-  <string name="backups_password_alert_dialog_title">Encrypted backup is now available</string>
-  <string name="backups_password_alert_dialog_message">For enhanced security, automatic non-encrypted backup has been disabled. You can re-enable it in the Settings.</string>
-  <string name="backups_password_alert_dialog_warning">You have some backup(s) on your device. Make sure to remove them.</string>
-  <string name="backups_password_alert_dialog_got_it">Got it</string>
+  <string name="backups_snackbar_message_folder_not_supported">Эта папка не поддерживает резервное копирование. Пожалуйста, выберите другое местоположение.</string>
+  <string name="backups_password_alert_dialog_title">Теперь доступно зашифрованное резервное копирование</string>
+  <string name="backups_password_alert_dialog_message">Для повышения безопасности автоматическое не зашифрованное резервное копирование отключено. Вы можете включить его повторно в настройках.</string>
+  <string name="backups_password_alert_dialog_warning">У вас есть резервные копии на устройстве. Убедитесь, что удалили их.</string>
+  <string name="backups_password_alert_dialog_got_it">Понятно</string>
 </resources>

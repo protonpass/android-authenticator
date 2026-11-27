@@ -19,5 +19,5 @@
 <resources>
   <string name="exports_error_dialog_title">Экспорт не удался</string>
   <string name="exports_error_dialog_message_error">Во время экспорта произошла ошибка.</string>
-  <string name="exports_error_dialog_message_choice_lost">Your export was cancelled. Please try again.</string>
+  <string name="exports_error_dialog_message_choice_lost">Ваш экспорт был отменен. Пожалуйста, попробуйте снова.</string>
 </resources>

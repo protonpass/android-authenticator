@@ -29,8 +29,8 @@
   <string name="action_next">Далее</string>
   <string name="action_ok">ОК</string>
   <string name="action_required">Требуется</string>
-  <string name="action_show_secret">Show secret</string>
-  <string name="action_hide_secret">Hide secret</string>
+  <string name="action_show_secret">Показать секрет</string>
+  <string name="action_hide_secret">Скрыть секрет</string>
   <string name="action_save">Сохранить</string>
   <string name="action_search">Поиск</string>
   <string name="action_share">Поделиться</string>
@@ -44,12 +44,12 @@
     <item quantity="one">%1$d элемент</item>
     <item quantity="few">%1$d элемента</item>
     <item quantity="many">%1$d элементов</item>
-    <item quantity="other">%1$d элементов</item>
+    <item quantity="other">%1$d элемента</item>
   </plurals>
   <plurals name="unit_seconds">
     <item quantity="one">%1$d секунда</item>
-    <item quantity="few">%1$d с</item>
-    <item quantity="many">%1$d с</item>
-    <item quantity="other">%1$d с</item>
+    <item quantity="few">%1$d секунды</item>
+    <item quantity="many">%1$d секунд</item>
+    <item quantity="other">%1$d секунды</item>
   </plurals>
 </resources>

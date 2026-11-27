@@ -27,7 +27,7 @@
   <string name="settings_security_title_lock_option_biometric">Биометрия</string>
   <string name="settings_security_title_lock_option_none">Нет</string>
   <string name="settings_security_title_hide_codes">Скрыть коды</string>
-  <string name="settings_security_title_allow_screenshots">Allow screenshots</string>
+  <string name="settings_security_title_allow_screenshots">Разрешить скриншоты</string>
   <string name="settings_security_lock_enable_title">Включить разблокировку</string>
   <string name="settings_security_lock_enable_subtitle">Безопасность доступа к приложению будет включена</string>
   <string name="settings_security_lock_disable_title">Отключить разблокировку</string>
@@ -50,8 +50,8 @@
   <string name="settings_appearance_title_sorting_option_issuer_desc">Издатель (Я-А)</string>
   <string name="settings_appearance_title_sorting_option_manual">Ручная</string>
   <string name="settings_appearance_title_animate_code_change">Анимировать смену кода</string>
-  <string name="settings_privacy_section">Privacy</string>
-  <string name="settings_privacy_title_web_icons">Use web icons</string>
+  <string name="settings_privacy_section">Приватность</string>
+  <string name="settings_privacy_title_web_icons">Использовать веб иконки</string>
   <string name="settings_data_management_section">Управление вашими данными</string>
   <string name="settings_data_management_title_import">Импортировать</string>
   <string name="settings_data_management_title_export">Экспорт</string>
@@ -68,10 +68,10 @@
   <string name="settings_discover_mail_description">Защитите свой почтовый ящик от спама, отслеживания и таргетированной рекламы.</string>
   <string name="settings_discover_calendar_description">Организуйте своё расписание и храните свои планы при себе.</string>
   <string name="settings_discover_drive_description">Обеспечьте надёжное хранилище для ценных фотографий и файлов, которого они заслуживают.</string>
-  <string name="settings_spread_the_word_section">Spread the word</string>
-  <string name="settings_spread_the_word_title_tell_a_friend">Tell a friend</string>
-  <string name="settings_spread_the_word_title_rate">Rate Proton Authenticator</string>
-  <string name="settings_spread_the_word_share_message">I\'m using Proton Authenticator for secure two-factor authentication. Try it: https://proton.me/authenticator/download</string>
+  <string name="settings_spread_the_word_section">Расскажите всем</string>
+  <string name="settings_spread_the_word_title_tell_a_friend">Расскажите другу</string>
+  <string name="settings_spread_the_word_title_rate">Оцените Proton Authenticator</string>
+  <string name="settings_spread_the_word_share_message">Я использую Proton Authenticator для безопасной двухфакторной аутентификации. Попробуй: https://proton.me/authenticator/download</string>
   <string name="settings_app_version" comment="The placeholder will be replaced with the app version number. (e.g. Version 1.0.0)">Версия %1$s</string>
   <string name="settings_snackbar_message_anonymous_data_sharing_error">При обновлении анонимного обмена данными произошла ошибка</string>
   <string name="settings_snackbar_message_biometric_error">Произошла ошибка при биометрической аутентификации</string>

@@ -29,8 +29,8 @@
   <string name="home_snackbar_message_entry_sync_disabled">Синхронизация устройств отключена</string>
   <string name="home_snackbar_message_entry_sync_unauthorized">Синхронизация отключена. Снова войдите в свой аккаунт Proton.</string>
   <string name="home_snackbar_message_entry_sync_failed">Произошла ошибка при синхронизации записей</string>
-  <string name="backups_password_alert_dialog_title">Encrypted backup is now available</string>
-  <string name="backups_password_alert_dialog_message">For enhanced security, automatic non-encrypted backup has been disabled. You can re-enable it in the Settings.</string>
-  <string name="backups_password_alert_dialog_warning">You have some backup(s) on your device. Make sure to remove them.</string>
-  <string name="backups_password_alert_dialog_got_it">Got it</string>
+  <string name="backups_password_alert_dialog_title">Теперь доступно зашифрованное резервное копирование</string>
+  <string name="backups_password_alert_dialog_message">Для повышения безопасности автоматическое не зашифрованное резервное копирование отключено. Вы можете включить его повторно в настройках.</string>
+  <string name="backups_password_alert_dialog_warning">У вас есть резервные копии на устройстве. Убедитесь, что удалили их.</string>
+  <string name="backups_password_alert_dialog_got_it">Понятно</string>
 </resources>
