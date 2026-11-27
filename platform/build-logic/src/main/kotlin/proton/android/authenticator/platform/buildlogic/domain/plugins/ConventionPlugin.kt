@@ -13,6 +13,7 @@ import proton.android.authenticator.platform.buildlogic.domain.platform.configur
 import proton.android.authenticator.platform.buildlogic.domain.platform.dependencies.PlatformDependencyBundle
 import proton.android.authenticator.platform.buildlogic.domain.platform.dependencies.PlatformDependencyConfigurationName
 import proton.android.authenticator.platform.buildlogic.domain.platform.dependencies.PlatformDependencyModule
+import proton.android.authenticator.platform.buildlogic.domain.platform.dependencies.PlatformDependencyPlatform
 import proton.android.authenticator.platform.buildlogic.domain.platform.plugins.PlatformPlugin
 
 internal abstract class ConventionPlugin : Plugin<Project> {
@@ -36,6 +37,16 @@ internal abstract class ConventionPlugin : Plugin<Project> {
         configurationName: PlatformDependencyConfigurationName,
     ) {
         addDependency(configurationName, project(module.value))
+    }
+
+    protected fun Project.addPlatformDependency(
+        platform: PlatformDependencyPlatform,
+        configurationName: PlatformDependencyConfigurationName,
+    ) {
+        getVersionCatalogsLibrary(platform.value)
+            .also { versionCatalogsLibrary ->
+                addDependency(configurationName, dependencies.platform(versionCatalogsLibrary))
+            }
     }
 
     protected fun Project.configureKotlinOptions() {

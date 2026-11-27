@@ -1,6 +1,6 @@
 [versions]
 activityComposeVersion = "1.10.1"
-agpVersion = "8.13.2"
+agpVersion = "9.4.1"
 authenticatorCommonVersion = "2.3.3"
 biometricVersion = "1.4.0-alpha04"
 cameraVersion = "1.5.2"
@@ -8,26 +8,26 @@ coilVersion = "2.7.0"
 composeBomVersion = "2026.01.00"
 composeNavigationVersion = "2.9.8"
 coreKtxVersion = "1.17.0"
-coreVersion = "36.8.0"
+coreVersion = "37.0.0"
 datastoreVersion = "1.1.7"
 dependencyGuardVersion = "0.5.0"
 documentfileVersion = "1.1.0"
 espressoCoreVersion = "3.6.1"
 hiltCompilerVersion = "1.2.0"
 hiltNavigationComposeVersion = "1.2.0"
-hiltVersion = "2.58"
+hiltVersion = "2.60.1"
 hiltWorkVersion = "1.2.0"
 jnaVersion = "5.17.0"
 junit = "4.13.2"
 junitVersion = "1.2.1"
-kotlinVersion = "2.3.20"
+kotlinVersion = "2.3.21"
 kotlinxCollectionsVersion = "0.3.7"
 kotlinxCoroutinesVersion = "1.10.2"
 mockkVersion = "1.13.13"
 kotlinxSerializationVersion = "1.9.0"
 kotlinxDatetimeVersion = "0.6.2"
 kspVersion = "2.3.6"
-paparazziVersion = "2.0.0-alpha02"
+paparazziVersion = "2.0.0-alpha05.1"
 showkaseVersion = "1.0.5"
 testParameterInjectorVersion = "1.22"
 lifecycleRuntimeVersion = "2.9.1"
@@ -195,6 +195,7 @@ business-library-ksp = [
     "hilt-compiler",
 ]
 feature-library-implementation = [
+    "androidx-activity-compose",
     "androidx-hilt-navigation-compose",
     "androidx-lifecycle-runtime-compose",
     "androidx-lifecycle-runtime-ktx",

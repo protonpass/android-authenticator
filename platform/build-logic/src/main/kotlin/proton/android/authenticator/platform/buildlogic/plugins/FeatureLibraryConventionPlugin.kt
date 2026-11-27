@@ -22,6 +22,7 @@ import org.gradle.api.Project
 import proton.android.authenticator.platform.buildlogic.domain.platform.dependencies.PlatformDependencyBundle
 import proton.android.authenticator.platform.buildlogic.domain.platform.dependencies.PlatformDependencyConfigurationName
 import proton.android.authenticator.platform.buildlogic.domain.platform.dependencies.PlatformDependencyModule
+import proton.android.authenticator.platform.buildlogic.domain.platform.dependencies.PlatformDependencyPlatform
 import proton.android.authenticator.platform.buildlogic.domain.platform.plugins.PlatformPlugin
 import proton.android.authenticator.platform.buildlogic.domain.plugins.LibraryConventionPlugin
 
@@ -36,6 +37,11 @@ internal class FeatureLibraryConventionPlugin : LibraryConventionPlugin() {
 
         configureAndroidEnvironment()
         configureKotlinOptions()
+
+        addPlatformDependency(
+            platform = PlatformDependencyPlatform.ComposeBom,
+            configurationName = PlatformDependencyConfigurationName.Implementation,
+        )
 
         addBundleDependency(
             bundle = PlatformDependencyBundle.FeatureLibraryImplementation,
