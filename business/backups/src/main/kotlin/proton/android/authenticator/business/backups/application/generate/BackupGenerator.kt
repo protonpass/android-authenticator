@@ -19,6 +19,7 @@
 package proton.android.authenticator.business.backups.application.generate
 
 import android.content.Context
+import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
@@ -39,7 +40,9 @@ import proton.android.authenticator.commonrust.AuthenticatorMobileClientInterfac
 import proton.android.authenticator.shared.common.domain.dispatchers.AppDispatchers
 import proton.android.authenticator.shared.common.domain.models.MimeType
 import proton.android.authenticator.shared.common.domain.providers.TimeProvider
+import proton.android.authenticator.shared.common.logs.AuthenticatorLogger
 import proton.android.authenticator.shared.crypto.domain.contexts.EncryptionContextProvider
+import java.io.IOException
 import javax.inject.Inject
 
 internal class BackupGenerator @Inject constructor(
@@ -59,13 +62,17 @@ internal class BackupGenerator @Inject constructor(
             throw BackupNoEntriesError()
         }
 
-        repository.find()
+        val currentBackup = repository.find()
             .first()
             .also(::ensureBackupIsEnabled)
-            .also { backup -> cleanLastBackupIfLimitReached(backup) }
-            .let(::updateBackup)
-            .also { backup -> generateBackup(backup, backupEntries) }
-            .also { backup -> repository.save(backup) }
+
+        val newBackup = updateBackup(currentBackup)
+
+        generateBackup(newBackup, backupEntries)
+        repository.save(newBackup)
+
+        // Cleanup runs only after the new file is written, so a failed or retried run never deletes old backups.
+        cleanOldestBackupIfLimitReached(currentBackup)
     }
 
     private fun ensureBackupIsEnabled(backup: Backup) {
@@ -74,27 +81,30 @@ internal class BackupGenerator @Inject constructor(
         throw BackupNotEnabledError()
     }
 
-    private suspend fun cleanLastBackupIfLimitReached(backup: Backup) {
+    private suspend fun cleanOldestBackupIfLimitReached(backup: Backup) {
         if (!backup.isBackupLimitReached) return
 
-        directoryReader.read(backup.directoryUri)
-            .filter { file ->
-                Backup.BACKUP_FILE_REGEX.matches(file.name.orEmpty())
-            }
-            .minByOrNull { file -> file.lastModified() }
-            ?.also { file ->
-                fileDeleter.delete(uri = file.uri)
-            }
+        try {
+            directoryReader.read(backup.directoryUri)
+                .filter { file ->
+                    Backup.BACKUP_FILE_REGEX.matches(file.name.orEmpty())
+                }
+                .minByOrNull { file -> file.lastModified() }
+                ?.also { file ->
+                    fileDeleter.delete(uri = file.uri)
+                }
+        } catch (e: IOException) {
+            AuthenticatorLogger.w(TAG, "Could not delete oldest backup: ${e.javaClass.simpleName}")
+        } catch (e: SecurityException) {
+            AuthenticatorLogger.w(TAG, "Could not delete oldest backup: ${e.javaClass.simpleName}")
+        }
     }
 
     private suspend fun generateBackup(backup: Backup, backupEntries: List<BackupEntry>) {
         val fileName = backup.fileName ?: throw BackupMissingFileNameError()
 
-        val backupFile = DocumentFile.fromTreeUri(context, backup.directoryUri)
-            ?.createFile(MimeType.Json.value, fileName)
-            ?: throw BackupFileCreationError()
-
-        backupEntries.map(BackupEntry::toModel)
+        // Export first so a failing export never leaves an empty file in the user's folder.
+        val backupContent = backupEntries.map(BackupEntry::toModel)
             .let { entryModels ->
                 withContext(appDispatchers.default) {
                     backup.encryptedPassword
@@ -109,18 +119,42 @@ internal class BackupGenerator @Inject constructor(
                         ?: authenticatorClient.exportEntries(entryModels)
                 }
             }
-            .also { backupContent ->
-                fileWriter.write(
-                    uri = backupFile.uri,
-                    content = backupContent
-                )
-            }
+
+        val backupFile = DocumentFile.fromTreeUri(context, backup.directoryUri)
+            ?.createFile(MimeType.Json.value, fileName)
+            ?: throw BackupFileCreationError()
+
+        try {
+            fileWriter.write(
+                uri = backupFile.uri,
+                content = backupContent
+            )
+        } catch (e: IOException) {
+            deleteIncompleteBackup(backupFile.uri)
+            throw e
+        }
+    }
+
+    private suspend fun deleteIncompleteBackup(uri: Uri) {
+        try {
+            fileDeleter.delete(uri = uri)
+        } catch (e: IOException) {
+            AuthenticatorLogger.w(TAG, "Could not delete incomplete backup: ${e.javaClass.simpleName}")
+        } catch (e: SecurityException) {
+            AuthenticatorLogger.w(TAG, "Could not delete incomplete backup: ${e.javaClass.simpleName}")
+        }
     }
 
     private fun updateBackup(backup: Backup) = backup.copy(
         count = backup.count.plus(1),
         lastBackupMillis = timeProvider.currentMillis()
     )
+
+    private companion object {
+
+        private const val TAG = "BackupGenerator"
+
+    }
 
 }
 

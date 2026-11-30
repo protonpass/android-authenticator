@@ -56,13 +56,23 @@ internal class BackupWorker @AssistedInject constructor(
         .fold(
             onFailure = { reason ->
                 when (reason) {
-                    GenerateBackupReason.MissingFileName,
+                    GenerateBackupReason.MissingFileName -> disableAfterPermanentFailure(reason)
+
                     GenerateBackupReason.FileCreationFailed,
                     GenerateBackupReason.CannotGenerate -> {
-                        AuthenticatorLogger.w(TAG, "Automatic backup failed: $reason")
-                            .also { disableAutomaticBackup() }
-                            .also { notifyAutomaticBackupCancellation() }
-                            .let { Result.failure() }
+                        if (!hasPersistedWritePermission()) {
+                            disableAfterPermanentFailure(reason)
+                        } else if (runAttemptCount < MAX_RETRY_ATTEMPTS) {
+                            AuthenticatorLogger.w(
+                                TAG,
+                                "Automatic backup failed transiently, retrying (attempt $runAttemptCount): $reason"
+                            ).let { Result.retry() }
+                        } else {
+                            AuthenticatorLogger.w(
+                                TAG,
+                                "Automatic backup failed after $runAttemptCount retries, keeping configuration: $reason"
+                            ).let { Result.failure() }
+                        }
                     }
 
                     GenerateBackupReason.NoEntries,
@@ -82,6 +92,21 @@ internal class BackupWorker @AssistedInject constructor(
                     .let { Result.success() }
             }
         )
+
+    private suspend fun disableAfterPermanentFailure(reason: GenerateBackupReason): Result {
+        AuthenticatorLogger.w(TAG, "Automatic backup failed permanently: $reason")
+        disableAutomaticBackup()
+        notifyAutomaticBackupCancellation()
+        return Result.failure()
+    }
+
+    // A revoked folder permission never recovers, unlike an unreachable provider (e.g. offline cloud drive).
+    private suspend fun hasPersistedWritePermission(): Boolean {
+        val directoryUri = observeBackupUseCase().first().directoryUri
+
+        return applicationContext.contentResolver.persistedUriPermissions
+            .any { permission -> permission.uri == directoryUri && permission.isWritePermission }
+    }
 
     private suspend fun disableAutomaticBackup() {
         observeBackupUseCase()
@@ -114,9 +139,11 @@ internal class BackupWorker @AssistedInject constructor(
         ).also(dispatchNotificationUseCase::invoke)
     }
 
-    private companion object {
+    internal companion object {
 
         private const val TAG = "BackupWorker"
+
+        internal const val MAX_RETRY_ATTEMPTS = 3
 
     }
 

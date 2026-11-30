@@ -50,6 +50,10 @@ fun VariantDimension.setAssetLinksResValue(host: String) {
 }
 
 android {
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
     defaultConfig {
         buildConfigField("String", "SENTRY_DSN", sentryDSN.toBuildConfigValue())
         setAssetLinksResValue("proton.me")
@@ -205,6 +209,8 @@ dependencies {
     )
 
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.mockk)
 
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
