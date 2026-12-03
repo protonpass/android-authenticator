@@ -6,6 +6,22 @@
 
 ### Other
 
+## 1.4.0 (2026-12-03)
+
+### Features :tada:
+
+- Option to disable issuer icon downloads.
+- Improved QR code scanning.
+
+### Fixes :bug:
+
+- Fix reordering entries in large lists.
+
+### Other
+
+- Updated core libraries.
+- Translation updates.
+
 ## 1.3.10 (2026-07-22)
 
 ### Other
