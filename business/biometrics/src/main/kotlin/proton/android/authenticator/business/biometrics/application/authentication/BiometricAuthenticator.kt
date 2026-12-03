@@ -23,6 +23,7 @@ import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
 import kotlinx.coroutines.channels.ProducerScope
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -96,7 +97,9 @@ internal class BiometricAuthenticator @Inject constructor(
     private fun Context.asUsableHostActivity(): FragmentActivity? =
         (this as? FragmentActivity)?.takeIf { it.canHostBiometricPrompt() }
 
-    private fun FragmentActivity.canHostBiometricPrompt(): Boolean = !isFinishing && !isDestroyed
+    private fun FragmentActivity.canHostBiometricPrompt(): Boolean = !isFinishing &&
+        !isDestroyed &&
+        lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
 
     private fun startAuthentication(activity: FragmentActivity, info: BiometricPrompt.PromptInfo) =
         callbackFlow<Answer<Unit, AuthenticateBiometricReason>> {

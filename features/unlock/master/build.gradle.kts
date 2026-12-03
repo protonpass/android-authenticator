@@ -4,6 +4,10 @@ plugins {
 
 android {
     namespace = "proton.android.authenticator.features.unlock.master"
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 androidComponents {
@@ -15,4 +19,8 @@ androidComponents {
 dependencies {
     implementation(projects.business.appLock)
     implementation(projects.business.biometrics)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.mockk)
 }

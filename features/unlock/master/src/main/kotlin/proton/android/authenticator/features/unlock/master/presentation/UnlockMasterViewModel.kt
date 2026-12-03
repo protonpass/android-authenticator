@@ -23,6 +23,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -45,6 +46,8 @@ internal class UnlockMasterViewModel @Inject constructor(
 
     private val eventFlow = MutableStateFlow<UnlockMasterEvent>(value = UnlockMasterEvent.Idle)
 
+    private var authenticationJob: Job? = null
+
     @OptIn(ExperimentalCoroutinesApi::class)
     internal val stateFlow: StateFlow<UnlockMasterState> = eventFlow
         .mapLatest(::UnlockMasterState)
@@ -58,8 +61,14 @@ internal class UnlockMasterViewModel @Inject constructor(
         eventFlow.compareAndSet(expect = event, update = UnlockMasterEvent.Idle)
     }
 
+    internal fun onCancelBiometricAuthentication() {
+        authenticationJob?.cancel()
+        authenticationJob = null
+    }
+
     internal fun onRequestBiometricAuthentication(context: Context) {
-        viewModelScope.launch {
+        authenticationJob?.cancel()
+        authenticationJob = viewModelScope.launch {
             authenticateBiometricUseCase(
                 title = context.getString(R.string.unlock_screen_promtp_title),
                 subtitle = context.getString(R.string.unlock_screen_promtp_subtitle),

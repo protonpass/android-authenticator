@@ -21,6 +21,7 @@ package proton.android.authenticator.business.biometrics.application.authenticat
 import android.content.Context
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -48,6 +49,9 @@ class BiometricAuthenticatorTest {
         assertTrue("expected a Failure answer, got $answer", answer is Answer.Failure)
         assertEquals(expected, (answer as Answer.Failure).reason)
     }
+
+    private fun lifecycleAt(state: Lifecycle.State) = mockk<Lifecycle>()
+        .also { lifecycle -> every { lifecycle.currentState } returns state }
 
     private suspend fun availableRepository() {
         every { repository.find() } returns flowOf(
@@ -105,12 +109,31 @@ class BiometricAuthenticatorTest {
     }
 
     @Test
+    fun `returns WrongContext when host activity is stopped`() = runTest {
+        availableRepository()
+        val activity = mockk<FragmentActivity>()
+        every { activity.isFinishing } returns false
+        every { activity.isDestroyed } returns false
+        every { activity.lifecycle } returns lifecycleAt(Lifecycle.State.CREATED)
+
+        val answer = authenticator().authenticate(
+            title = "title",
+            subtitle = "subtitle",
+            cancelButton = "cancel",
+            context = activity
+        ).first()
+
+        assertFailureWith(answer, AuthenticateBiometricReason.WrongContext)
+    }
+
+    @Test
     fun `returns WrongContext when the host dies during the status lookup`() = runTest {
         availableRepository()
         val activity = mockk<FragmentActivity>()
         // Alive for the early check, gone by the time the await resumes.
         every { activity.isFinishing } returnsMany listOf(false, true)
         every { activity.isDestroyed } returns false
+        every { activity.lifecycle } returns lifecycleAt(Lifecycle.State.STARTED)
 
         val answer = authenticator().authenticate(
             title = "title",
