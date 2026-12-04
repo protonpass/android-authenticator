@@ -18,6 +18,10 @@
 
 package proton.android.authenticator.app.ui
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -29,6 +33,7 @@ import androidx.compose.material.navigation.rememberBottomSheetNavigator
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,7 +42,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import proton.android.authenticator.app.handler.RequestReviewHandler
 import proton.android.authenticator.app.presentation.MainState
 import proton.android.authenticator.app.presentation.MainViewModel
-import proton.android.authenticator.business.applock.domain.AppLockState
+import proton.android.authenticator.business.applock.domain.CameraPermissionRequestState
 import proton.android.authenticator.business.settings.domain.SettingsAppLockType
 import proton.android.authenticator.features.unlock.master.ui.UnlockMasterScreen
 import proton.android.authenticator.navigation.domain.commands.NavigationCommand
@@ -66,9 +71,29 @@ internal class MainActivity : FragmentActivity() {
     @Inject
     internal lateinit var appConfig: AppConfig
 
+    @Inject
+    internal lateinit var cameraPermissionRequestState: CameraPermissionRequestState
+
+    private val screenOffReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (viewModel.settingsStateFlow.value.appLockType == SettingsAppLockType.Biometric &&
+                cameraPermissionRequestState.isInFlight()
+            ) {
+                dismissSystemDialogs()
+            }
+        }
+    }
+
     @SuppressWarnings("LongMethod")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        ContextCompat.registerReceiver(
+            this,
+            screenOffReceiver,
+            IntentFilter(Intent.ACTION_SCREEN_OFF),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
 
         viewModel.onRegisterOrchestrators(context = this)
 
@@ -112,8 +137,7 @@ internal class MainActivity : FragmentActivity() {
                     )
 
                     AppLockOverlay(
-                        isLocked = settingsState.appLockType == SettingsAppLockType.Biometric &&
-                            settingsState.appLockState == AppLockState.AuthRequired
+                        isLocked = settingsState.isAppLocked
                     ) {
                         Theme(isDarkTheme = isDarkTheme) {
                             UnlockMasterScreen(
@@ -134,6 +158,19 @@ internal class MainActivity : FragmentActivity() {
                 }
             }
         }
+    }
+
+    override fun onDestroy() {
+        unregisterReceiver(screenOffReceiver)
+
+        super.onDestroy()
+    }
+
+    private fun dismissSystemDialogs() {
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        )
     }
 
     private fun showRateRequestDebugToast() {

@@ -26,7 +26,8 @@ import proton.android.authenticator.shared.common.domain.models.MimeType
 internal data class ImportsScanState(
     internal val hasCameraPermission: Boolean?,
     internal val event: ImportsScanEvent,
-    internal val importType: EntryImportType
+    internal val importType: EntryImportType,
+    internal val isAppLocked: Boolean
 ) {
 
     internal val isMultiSelectionAllowed: Boolean = when (importType) {
@@ -45,5 +46,7 @@ internal data class ImportsScanState(
     internal val mimeTypes: List<String> = importType.mimeTypes.map(MimeType::value)
 
     internal val showBottomBar: Boolean = hasCameraPermission == true
+
+    internal val shouldRequestCameraPermission: Boolean = !isAppLocked && hasCameraPermission == null
 
 }

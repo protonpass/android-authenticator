@@ -41,13 +41,11 @@ import me.proton.core.accountmanager.presentation.onAccountTwoPassModeFailed
 import me.proton.core.accountmanager.presentation.onAccountTwoPassModeNeeded
 import me.proton.core.accountmanager.presentation.onSessionSecondFactorNeeded
 import me.proton.core.auth.presentation.AuthOrchestrator
-import proton.android.authenticator.business.applock.domain.AppLockState
-import proton.android.authenticator.business.settings.domain.SettingsAppLockType
 import proton.android.authenticator.business.shared.telemetry.AuthenticatorTelemetryEvent
 import proton.android.authenticator.business.shared.telemetry.AuthenticatorTelemetryManager
 import proton.android.authenticator.features.shared.app.usecases.GetBuildFlavorUseCase
 import proton.android.authenticator.features.shared.entries.usecases.ObserveEntryModelsUseCase
-import proton.android.authenticator.features.shared.usecases.applock.ObserveAppLockStateUseCase
+import proton.android.authenticator.features.shared.usecases.applock.ObserveIsAppLockedUseCase
 import proton.android.authenticator.features.shared.usecases.featureflag.FeatureFlag
 import proton.android.authenticator.features.shared.usecases.featureflag.ObserveFeatureFlagUseCase
 import proton.android.authenticator.features.shared.usecases.settings.ObserveSettingsUseCase
@@ -68,7 +66,7 @@ internal class MainViewModel @Inject constructor(
     private val authOrchestrator: AuthOrchestrator,
     private val timeProvider: TimeProvider,
     private val updateSettingsUseCase: UpdateSettingsUseCase,
-    private val observeAppLockStateUseCase: ObserveAppLockStateUseCase,
+    private val observeIsAppLockedUseCase: ObserveIsAppLockedUseCase,
     observeFeatureFlagUseCase: ObserveFeatureFlagUseCase,
     private val telemetryManager: AuthenticatorTelemetryManager
 ) : ViewModel() {
@@ -85,16 +83,12 @@ internal class MainViewModel @Inject constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     internal val settingsStateFlow: StateFlow<SettingsState> = combine(
         observeSettingsUseCase().map { it.appLockType },
-        observeAppLockStateUseCase()
-    ) { appLockType, appLockState ->
-        SettingsState(
-            appLockType = appLockType,
-            appLockState = if (appLockType == SettingsAppLockType.Biometric) appLockState
-            else AppLockState.AuthNotRequired
-        )
+        observeIsAppLockedUseCase()
+    ) { appLockType, isAppLocked ->
+        SettingsState(appLockType = appLockType, isAppLocked = isAppLocked)
     }.stateIn(
         scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000),
+        started = SharingStarted.Eagerly,
         initialValue = SettingsState()
     )
 
@@ -207,7 +201,6 @@ internal class MainViewModel @Inject constructor(
             RateAppReviewReason.GoToSettings -> AuthenticatorTelemetryEvent.RateAppRequested.Source.GoToSettings
             RateAppReviewReason.MoveItem -> AuthenticatorTelemetryEvent.RateAppRequested.Source.MoveItem
         }
-
 
     private companion object {
 

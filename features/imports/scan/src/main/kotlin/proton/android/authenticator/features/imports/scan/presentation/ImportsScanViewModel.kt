@@ -32,9 +32,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import proton.android.authenticator.business.applock.domain.AuthOverrideState
+import proton.android.authenticator.business.applock.domain.CameraPermissionRequestState
 import proton.android.authenticator.business.entries.application.importall.ImportEntriesReason
 import proton.android.authenticator.business.entries.domain.EntryImportType
 import proton.android.authenticator.features.imports.shared.usecases.ImportEntriesUseCase
+import proton.android.authenticator.features.shared.usecases.applock.ObserveIsAppLockedUseCase
 import proton.android.authenticator.shared.common.logs.AuthenticatorLogger
 import javax.inject.Inject
 
@@ -42,7 +44,9 @@ import javax.inject.Inject
 class ImportsScanViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val importEntriesUseCase: ImportEntriesUseCase,
-    private val authOverrideState: AuthOverrideState
+    private val authOverrideState: AuthOverrideState,
+    private val cameraPermissionRequestState: CameraPermissionRequestState,
+    observeIsAppLockedUseCase: ObserveIsAppLockedUseCase
 ) : ViewModel() {
 
     private val importType = requireNotNull<Int>(savedStateHandle[ARGS_IMPORT_TYPE])
@@ -50,17 +54,25 @@ class ImportsScanViewModel @Inject constructor(
 
     private val hasCameraPermissionFlow = MutableStateFlow<Boolean?>(value = null)
 
+    private val isAppLockedFlow: StateFlow<Boolean> = observeIsAppLockedUseCase().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.Eagerly,
+        initialValue = true
+    )
+
     private val eventFlow = MutableStateFlow<ImportsScanEvent>(value = ImportsScanEvent.Idle)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     internal val stateFlow: StateFlow<ImportsScanState> = combine(
         hasCameraPermissionFlow,
-        eventFlow
-    ) { hasCameraPermission, event ->
+        eventFlow,
+        isAppLockedFlow
+    ) { hasCameraPermission, event, isAppLocked ->
         ImportsScanState(
             hasCameraPermission = hasCameraPermission,
             importType = importType,
-            event = event
+            event = event,
+            isAppLocked = isAppLocked
         )
     }.stateIn(
         scope = viewModelScope,
@@ -68,7 +80,8 @@ class ImportsScanViewModel @Inject constructor(
         initialValue = ImportsScanState(
             hasCameraPermission = null,
             event = ImportsScanEvent.Idle,
-            importType = importType
+            importType = importType,
+            isAppLocked = true
         )
     )
 
@@ -76,7 +89,15 @@ class ImportsScanViewModel @Inject constructor(
         eventFlow.compareAndSet(expect = event, update = ImportsScanEvent.Idle)
     }
 
+    internal fun onCameraPermissionRequesting() {
+        cameraPermissionRequestState.setInFlight(inFlight = true)
+    }
+
     internal fun onCameraPermissionRequested(isGranted: Boolean) {
+        cameraPermissionRequestState.setInFlight(inFlight = false)
+
+        if (isAppLockedFlow.value) return
+
         hasCameraPermissionFlow.update { isGranted }
     }
 

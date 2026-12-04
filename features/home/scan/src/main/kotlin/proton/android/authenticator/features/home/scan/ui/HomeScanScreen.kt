@@ -99,6 +99,7 @@ fun HomeScanScreen(
             modifier = Modifier.fillMaxSize(),
             state = state,
             onCloseClick = onCloseClick,
+            onPermissionRequesting = ::onCameraPermissionRequesting,
             onPermissionRequested = ::onCameraPermissionRequested,
             onPermissionRequired = onPermissionRequired,
             onQrCodeScanned = ::onCameraQrScanned

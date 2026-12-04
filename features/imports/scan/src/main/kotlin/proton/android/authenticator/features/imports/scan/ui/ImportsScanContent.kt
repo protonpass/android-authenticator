@@ -32,6 +32,7 @@ internal fun ImportsScanContent(
     state: ImportsScanState,
     onQrCodeScanned: (ByteArray) -> Unit,
     onCameraError: () -> Unit,
+    onPermissionRequesting: () -> Unit,
     onPermissionRequested: (Boolean) -> Unit,
     onPermissionRequired: (Int) -> Unit,
     modifier: Modifier = Modifier
@@ -41,8 +42,11 @@ internal fun ImportsScanContent(
         onResult = { isGranted -> onPermissionRequested(isGranted) }
     )
 
-    LaunchedEffect(key1 = true) {
-        launcher.launch(input = Manifest.permission.CAMERA)
+    LaunchedEffect(key1 = shouldRequestCameraPermission) {
+        if (shouldRequestCameraPermission) {
+            onPermissionRequesting()
+            launcher.launch(input = Manifest.permission.CAMERA)
+        }
     }
 
     hasCameraPermission?.let { hasPermission ->

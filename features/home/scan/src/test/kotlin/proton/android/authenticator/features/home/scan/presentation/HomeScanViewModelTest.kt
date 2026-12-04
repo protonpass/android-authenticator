@@ -21,25 +21,35 @@ package proton.android.authenticator.features.home.scan.presentation
 import android.net.Uri
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import proton.android.authenticator.business.applock.domain.AuthOverrideState
+import proton.android.authenticator.business.applock.domain.CameraPermissionRequestState
 import proton.android.authenticator.features.home.scan.usecases.CreateEntryUseCase
 import proton.android.authenticator.features.home.scan.usecases.ScanEntryQrUseCase
+import proton.android.authenticator.features.shared.usecases.applock.ObserveIsAppLockedUseCase
 import proton.android.authenticator.shared.common.domain.answers.Answer
 import proton.android.authenticator.shared.common.domain.scanners.QrScanResult
 import proton.android.authenticator.shared.common.logs.AuthenticatorLogger
@@ -53,6 +63,9 @@ internal class HomeScanViewModelTest {
     private val createEntryUseCase: CreateEntryUseCase = mockk()
     private val scanEntryQrUseCase: ScanEntryQrUseCase = mockk()
     private val authOverrideState: AuthOverrideState = mockk(relaxed = true)
+    private val observeIsAppLockedUseCase: ObserveIsAppLockedUseCase = mockk()
+    private val cameraPermissionRequestState: CameraPermissionRequestState = mockk(relaxed = true)
+    private val isAppLocked = MutableStateFlow(false)
 
     private lateinit var viewModel: HomeScanViewModel
 
@@ -62,6 +75,7 @@ internal class HomeScanViewModelTest {
         mockkObject(AuthenticatorLogger)
 
         coEvery { createEntryUseCase.invoke(any()) } returns Answer.Success(Unit)
+        every { observeIsAppLockedUseCase.invoke() } returns isAppLocked
     }
 
     @After
@@ -138,11 +152,109 @@ internal class HomeScanViewModelTest {
         verify(exactly = 0) { AuthenticatorLogger.i(any(), any()) }
     }
 
+    @Test
+    fun `does not request the camera permission while the app lock is required`() = runTest(testDispatcher) {
+        isAppLocked.value = true
+        givenViewModel()
+
+        val state = collectedState()
+
+        assertFalse(state.shouldRequestCameraPermission)
+    }
+
+    @Test
+    fun `does not request the camera permission before the app lock state is known`() = runTest(testDispatcher) {
+        every { observeIsAppLockedUseCase.invoke() } returns MutableSharedFlow()
+        givenViewModel()
+
+        val state = collectedState()
+
+        assertFalse(state.shouldRequestCameraPermission)
+    }
+
+    @Test
+    fun `requests the camera permission once the app lock is released`() = runTest(testDispatcher) {
+        isAppLocked.value = true
+        givenViewModel()
+        collectedState()
+
+        isAppLocked.value = false
+        val state = collectedState()
+
+        assertTrue(state.shouldRequestCameraPermission)
+    }
+
+    @Test
+    fun `stops requesting the camera permission once it has been answered`() = runTest(testDispatcher) {
+        givenViewModel()
+        collectedState()
+
+        viewModel.onCameraPermissionRequested(isGranted = false)
+        val state = collectedState()
+
+        assertFalse(state.shouldRequestCameraPermission)
+    }
+
+    @Test
+    fun `discards a camera permission result delivered while the app is locked`() = runTest(testDispatcher) {
+        givenViewModel()
+        collectedState()
+        isAppLocked.value = true
+        collectedState()
+
+        viewModel.onCameraPermissionRequested(isGranted = false)
+        isAppLocked.value = false
+        val state = collectedState()
+
+        assertNull(state.hasCameraPermission)
+        assertTrue(state.shouldRequestCameraPermission)
+    }
+
+    @Test
+    fun `marks the camera permission request as in flight when it is launched`() = runTest(testDispatcher) {
+        givenViewModel()
+
+        viewModel.onCameraPermissionRequesting()
+
+        verify { cameraPermissionRequestState.setInFlight(inFlight = true) }
+    }
+
+    @Test
+    fun `clears the in flight camera permission request when it is answered`() = runTest(testDispatcher) {
+        givenViewModel()
+
+        viewModel.onCameraPermissionRequested(isGranted = true)
+
+        verify { cameraPermissionRequestState.setInFlight(inFlight = false) }
+    }
+
+    @Test
+    fun `clears the in flight camera permission request even when the result is discarded`() = runTest(testDispatcher) {
+        givenViewModel()
+        collectedState()
+        isAppLocked.value = true
+        collectedState()
+
+        viewModel.onCameraPermissionRequested(isGranted = false)
+
+        verify { cameraPermissionRequestState.setInFlight(inFlight = false) }
+    }
+
+    private fun TestScope.collectedState(): HomeScanState {
+        val job = backgroundScope.launch { viewModel.stateFlow.collect { } }
+        advanceUntilIdle()
+        job.cancel()
+
+        return viewModel.stateFlow.value
+    }
+
     private fun givenViewModel() {
         viewModel = HomeScanViewModel(
             createEntryUseCase = createEntryUseCase,
             scanEntryQrUseCase = scanEntryQrUseCase,
-            authOverrideState = authOverrideState
+            authOverrideState = authOverrideState,
+            observeIsAppLockedUseCase = observeIsAppLockedUseCase,
+            cameraPermissionRequestState = cameraPermissionRequestState
         )
     }
 

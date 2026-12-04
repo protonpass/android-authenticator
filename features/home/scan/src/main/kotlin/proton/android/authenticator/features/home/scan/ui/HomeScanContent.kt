@@ -30,6 +30,7 @@ import proton.android.authenticator.shared.ui.domain.components.camera.CameraQrS
 @Composable
 internal fun HomeScanContent(
     state: HomeScanState,
+    onPermissionRequesting: () -> Unit,
     onPermissionRequested: (Boolean) -> Unit,
     onPermissionRequired: () -> Unit,
     onCloseClick: () -> Unit,
@@ -41,8 +42,11 @@ internal fun HomeScanContent(
         onResult = { isGranted -> onPermissionRequested(isGranted) }
     )
 
-    LaunchedEffect(key1 = true) {
-        launcher.launch(input = Manifest.permission.CAMERA)
+    LaunchedEffect(key1 = shouldRequestCameraPermission) {
+        if (shouldRequestCameraPermission) {
+            onPermissionRequesting()
+            launcher.launch(input = Manifest.permission.CAMERA)
+        }
     }
 
     hasCameraPermission?.let { hasPermission ->

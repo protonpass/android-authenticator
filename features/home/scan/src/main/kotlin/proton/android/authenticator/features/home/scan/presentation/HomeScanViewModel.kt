@@ -30,8 +30,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import proton.android.authenticator.business.applock.domain.AuthOverrideState
+import proton.android.authenticator.business.applock.domain.CameraPermissionRequestState
 import proton.android.authenticator.features.home.scan.usecases.CreateEntryUseCase
 import proton.android.authenticator.features.home.scan.usecases.ScanEntryQrUseCase
+import proton.android.authenticator.features.shared.usecases.applock.ObserveIsAppLockedUseCase
 import proton.android.authenticator.shared.common.domain.scanners.QrScanResult
 import proton.android.authenticator.shared.common.logs.AuthenticatorLogger
 import javax.inject.Inject
@@ -40,18 +42,32 @@ import javax.inject.Inject
 internal class HomeScanViewModel @Inject constructor(
     private val createEntryUseCase: CreateEntryUseCase,
     private val scanEntryQrUseCase: ScanEntryQrUseCase,
-    private val authOverrideState: AuthOverrideState
+    private val authOverrideState: AuthOverrideState,
+    private val cameraPermissionRequestState: CameraPermissionRequestState,
+    observeIsAppLockedUseCase: ObserveIsAppLockedUseCase
 ) : ViewModel() {
 
     private val hasCameraPermissionFlow = MutableStateFlow<Boolean?>(value = null)
+
+    private val isAppLockedFlow: StateFlow<Boolean> = observeIsAppLockedUseCase().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.Eagerly,
+        initialValue = true
+    )
 
     private val eventFlow = MutableStateFlow<HomeScanEvent>(value = HomeScanEvent.Idle)
 
     internal val stateFlow: StateFlow<HomeScanState> = combine(
         hasCameraPermissionFlow,
         eventFlow,
-        ::HomeScanState
-    ).stateIn(
+        isAppLockedFlow
+    ) { hasCameraPermission, event, isAppLocked ->
+        HomeScanState(
+            hasCameraPermission = hasCameraPermission,
+            event = event,
+            isAppLocked = isAppLocked
+        )
+    }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = HomeScanState.Initial
@@ -61,7 +77,15 @@ internal class HomeScanViewModel @Inject constructor(
         eventFlow.compareAndSet(expect = event, update = HomeScanEvent.Idle)
     }
 
+    internal fun onCameraPermissionRequesting() {
+        cameraPermissionRequestState.setInFlight(inFlight = true)
+    }
+
     internal fun onCameraPermissionRequested(isGranted: Boolean) {
+        cameraPermissionRequestState.setInFlight(inFlight = false)
+
+        if (isAppLockedFlow.value) return
+
         hasCameraPermissionFlow.update { isGranted }
     }
 

@@ -23,16 +23,20 @@ import androidx.compose.runtime.Stable
 @Stable
 internal data class HomeScanState(
     internal val hasCameraPermission: Boolean?,
-    internal val event: HomeScanEvent
+    internal val event: HomeScanEvent,
+    internal val isAppLocked: Boolean
 ) {
 
     internal val showBottomBar: Boolean = hasCameraPermission == true
+
+    internal val shouldRequestCameraPermission: Boolean = !isAppLocked && hasCameraPermission == null
 
     internal companion object {
 
         internal val Initial: HomeScanState = HomeScanState(
             hasCameraPermission = null,
-            event = HomeScanEvent.Idle
+            event = HomeScanEvent.Idle,
+            isAppLocked = true
         )
 
     }

@@ -127,6 +127,7 @@ fun ImportsScanScreen(
             state = state,
             onCameraError = onCloseClick,
             onQrCodeScanned = ::onQrCodeScanned,
+            onPermissionRequesting = ::onCameraPermissionRequesting,
             onPermissionRequested = ::onCameraPermissionRequested,
             onPermissionRequired = onPermissionRequired
         )
