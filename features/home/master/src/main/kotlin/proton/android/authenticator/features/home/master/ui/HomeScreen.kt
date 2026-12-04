@@ -19,10 +19,14 @@
 package proton.android.authenticator.features.home.master.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -87,6 +91,11 @@ fun HomeScreen(
             .fillMaxSize()
             .backgroundScreenGradient(),
         snackbarHostState = snackbarHostState,
+        contentWindowInsets = if (state.showBottomBar) {
+            ScaffoldDefaults.contentWindowInsets
+        } else {
+            ScaffoldDefaults.contentWindowInsets.union(WindowInsets.ime)
+        },
         topBar = {
             Column(
                 modifier = Modifier

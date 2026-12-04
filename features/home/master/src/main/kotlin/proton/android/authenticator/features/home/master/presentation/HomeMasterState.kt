@@ -151,8 +151,7 @@ internal sealed interface HomeMasterState {
 
         internal val isSyncEnabled: Boolean = settings.isSyncEnabled
 
-        internal val needsBottomExtraSpace: Boolean =
-            settings.searchBarType == SettingsSearchBarType.Top
+        internal val needsBottomExtraSpace: Boolean = showFabButton
 
         internal fun entryModel(id: String): HomeMasterEntryModel? = entryModelsMap[id]
 
