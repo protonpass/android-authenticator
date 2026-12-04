@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <!--
+            ActivityScenario starts an empty activity of the test package when it closes, which
+            runs in a standalone process. androidx.startup is packaged with the app and not with
+            the test APK, so that process crashes and its dialog takes the window focus from the
+            next test.
+        -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            tools:node="remove" />
+    </application>
+
+</manifest>

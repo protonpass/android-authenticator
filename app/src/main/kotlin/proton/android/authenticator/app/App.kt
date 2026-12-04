@@ -19,6 +19,10 @@
 package proton.android.authenticator.app
 
 import android.app.Application
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -38,7 +42,6 @@ import proton.android.authenticator.app.initializers.SessionExpiredWorkInitializ
 import proton.android.authenticator.app.initializers.SyncPeriodicWorkInitializer
 import proton.android.authenticator.app.initializers.SyncWorkInitializer
 import proton.android.authenticator.app.logging.AuthenticatorExceptionHandler
-import proton.android.authenticator.business.applock.domain.AppLockState
 import proton.android.authenticator.business.applock.domain.AuthOverrideState
 import proton.android.authenticator.business.shared.telemetry.AuthenticatorTelemetryEvent
 import proton.android.authenticator.business.shared.telemetry.AuthenticatorTelemetryManager
@@ -90,24 +93,36 @@ internal class App : Application(), Configuration.Provider, ImageLoaderFactory {
     }
 
     private fun initAppLockObserver() {
+        val appLockArmer = AppLockArmer(updateAppLockStateUseCase, authOverrideState)
+
         AppLifecycleObserver(
             onForeground = {
                 ProcessLifecycleOwner.get().lifecycleScope.launch {
-                    if (!authOverrideState.consumeOverride()) {
-                        updateAppLockStateUseCase(state = AppLockState.AuthRequired)
-                    }
+                    appLockArmer.onProcessStarted()
                     // spec: open_app counts both cold launches and background returns
                     telemetryManager.sendEvent(AuthenticatorTelemetryEvent.OpenApp)
                 }
             },
             onBackground = {
                 ProcessLifecycleOwner.get().lifecycleScope.launch {
-                    updateAppLockStateUseCase(state = AppLockState.AuthNotRequired)
+                    appLockArmer.onProcessStopped()
                 }
             }
         ).also { observer ->
             ProcessLifecycleOwner.get().lifecycle.addObserver(observer)
         }
+
+        // A lock/unlock cycle shorter than the process stop delay emits no lifecycle events
+        registerReceiver(
+            object : BroadcastReceiver() {
+                override fun onReceive(context: Context, intent: Intent) {
+                    ProcessLifecycleOwner.get().lifecycleScope.launch {
+                        appLockArmer.onScreenOff()
+                    }
+                }
+            },
+            IntentFilter(Intent.ACTION_SCREEN_OFF)
+        )
     }
 
     private fun initInitializerComponents() {

@@ -25,9 +25,6 @@ import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.fadeOut
 import androidx.compose.material.navigation.rememberBottomSheetNavigator
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -114,13 +111,9 @@ internal class MainActivity : FragmentActivity() {
                         onLaunchNavigationFlow = viewModel::onLaunchNavigationFlow
                     )
 
-                    // The lock screen must be displayed immediately,
-                    // without relying on any asynchronous system
-                    AnimatedVisibility(
-                        visible = settingsState.appLockType == SettingsAppLockType.Biometric &&
-                            settingsState.appLockState == AppLockState.AuthRequired,
-                        enter = EnterTransition.None,
-                        exit = fadeOut()
+                    AppLockOverlay(
+                        isLocked = settingsState.appLockType == SettingsAppLockType.Biometric &&
+                            settingsState.appLockState == AppLockState.AuthRequired
                     ) {
                         Theme(isDarkTheme = isDarkTheme) {
                             UnlockMasterScreen(

@@ -55,6 +55,8 @@ android {
     }
 
     defaultConfig {
+        testInstrumentationRunner = "proton.android.authenticator.shared.testing.HiltRunner"
+
         buildConfigField("String", "SENTRY_DSN", sentryDSN.toBuildConfigValue())
         setAssetLinksResValue("proton.me")
 
@@ -139,7 +141,8 @@ android {
 
 androidComponents {
     beforeVariants { variant ->
-        variant.enableAndroidTest = false
+        // Only the variant the instrumented tests run on, the rest stay off to keep CI builds unchanged
+        variant.enableAndroidTest = variant.name == "devBlackDebug"
     }
 }
 
@@ -211,6 +214,14 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockk)
+
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.ui.test.junit4)
+    androidTestImplementation(libs.hilt.android.testing)
+    androidTestImplementation(libs.junit)
+    androidTestImplementation(projects.shared.testing)
+    kspAndroidTest(libs.hilt.compiler)
 
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
