@@ -45,3 +45,5 @@ screenshot-tests/build
 !.idea/runConfigurations/
 
 .claude/settings.local.json
+# Git LFS runner cache
+.lfs-storage
