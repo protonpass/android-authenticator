@@ -104,7 +104,7 @@ fun CustomDialogScreen(
 
     if (LocalInspectionMode.current) {
         dialogContent()
-    } else {
+    } else if (!LocalIsAppLocked.current) {
         BasicAlertDialog(
             modifier = modifier,
             onDismissRequest = onDismissed

@@ -18,18 +18,21 @@
 
 package proton.android.authenticator.app.ui
 
+import android.app.ActivityManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.material.navigation.rememberBottomSheetNavigator
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
@@ -37,8 +40,11 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
+import proton.android.authenticator.app.AppLockArmer
 import proton.android.authenticator.app.handler.RequestReviewHandler
 import proton.android.authenticator.app.presentation.MainState
 import proton.android.authenticator.app.presentation.MainViewModel
@@ -50,6 +56,7 @@ import proton.android.authenticator.navigation.domain.commands.NavigationCommand
 import proton.android.authenticator.navigation.domain.navigators.NavigationNavigator
 import proton.android.authenticator.shared.common.domain.builds.BuildFlavorType
 import proton.android.authenticator.shared.common.domain.configs.AppConfig
+import proton.android.authenticator.shared.ui.domain.screens.LocalIsAppLocked
 import proton.android.authenticator.shared.ui.domain.theme.Theme
 import proton.android.authenticator.shared.ui.domain.theme.isDarkTheme
 import javax.inject.Inject
@@ -74,14 +81,27 @@ internal class MainActivity : FragmentActivity() {
     @Inject
     internal lateinit var cameraPermissionRequestState: CameraPermissionRequestState
 
+    @Inject
+    internal lateinit var appLockArmer: AppLockArmer
+
     private val screenOffReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (viewModel.settingsStateFlow.value.appLockType == SettingsAppLockType.Biometric &&
-                cameraPermissionRequestState.isInFlight()
+            if (viewModel.settingsStateFlow.value?.appLockType == SettingsAppLockType.Biometric &&
+                (cameraPermissionRequestState.isInFlight() || isForeignActivityOnTop())
             ) {
                 dismissSystemDialogs()
             }
         }
+    }
+
+    private fun isForeignActivityOnTop(): Boolean {
+        val topPackage = getSystemService(ActivityManager::class.java)
+            .appTasks
+            .firstOrNull()
+            ?.taskInfo
+            ?.topActivity
+            ?.packageName
+        return topPackage != null && topPackage != packageName
     }
 
     @SuppressWarnings("LongMethod")
@@ -108,36 +128,44 @@ internal class MainActivity : FragmentActivity() {
                 MainState.Loading -> Unit
                 is MainState.Ready -> {
                     val settingsState by viewModel.settingsStateFlow.collectAsStateWithLifecycle()
+                    val currentSettingsState = settingsState ?: return@setContent
                     val context = LocalContext.current
                     val bottomSheetNavigator = rememberBottomSheetNavigator()
                     val navController = rememberNavController(bottomSheetNavigator)
-                    SideEffect { setSecureMode(isSecure = !currentState.isScreenshotsAllowed) }
+                    SideEffect {
+                        setSecureMode(
+                            isSecure = !currentState.isScreenshotsAllowed,
+                            isBiometricLockEnabled = currentSettingsState.appLockType == SettingsAppLockType.Biometric
+                        )
+                    }
 
                     val isDarkTheme = isDarkTheme(currentState.themeType)
                     setStatusBarTheme(isDarkTheme)
 
-                    navigationNavigator.NavGraphs(
-                        isDarkTheme = isDarkTheme,
-                        bottomSheetNavigator = bottomSheetNavigator,
-                        navController = navController,
-                        onAskForReview = { reason ->
-                            viewModel.askForReviewIfApplicable(
-                                state = currentState,
-                                reason = reason,
-                                displayRating = {
-                                    showRateRequestDebugToast()
-                                    requestReviewHandler.request(this@MainActivity)
-                                }
-                            )
-                        },
-                        onFinishLaunching = {
-                            viewModel.setInstallationTimeIfFirstRun(currentState)
-                        },
-                        onLaunchNavigationFlow = viewModel::onLaunchNavigationFlow
-                    )
+                    CompositionLocalProvider(LocalIsAppLocked provides currentSettingsState.isAppLocked) {
+                        navigationNavigator.NavGraphs(
+                            isDarkTheme = isDarkTheme,
+                            bottomSheetNavigator = bottomSheetNavigator,
+                            navController = navController,
+                            onAskForReview = { reason ->
+                                viewModel.askForReviewIfApplicable(
+                                    state = currentState,
+                                    reason = reason,
+                                    displayRating = {
+                                        showRateRequestDebugToast()
+                                        requestReviewHandler.request(this@MainActivity)
+                                    }
+                                )
+                            },
+                            onFinishLaunching = {
+                                viewModel.setInstallationTimeIfFirstRun(currentState)
+                            },
+                            onLaunchNavigationFlow = viewModel::onLaunchNavigationFlow
+                        )
+                    }
 
                     AppLockOverlay(
-                        isLocked = settingsState.isAppLocked
+                        isLocked = currentSettingsState.isAppLocked
                     ) {
                         Theme(isDarkTheme = isDarkTheme) {
                             UnlockMasterScreen(
@@ -160,10 +188,27 @@ internal class MainActivity : FragmentActivity() {
         }
     }
 
+    override fun onPause() {
+        armLockIfScreenOff()
+
+        super.onPause()
+    }
+
+    override fun onStop() {
+        armLockIfScreenOff()
+
+        super.onStop()
+    }
+
     override fun onDestroy() {
         unregisterReceiver(screenOffReceiver)
 
         super.onDestroy()
+    }
+
+    private fun armLockIfScreenOff() {
+        val isScreenInteractive = getSystemService(PowerManager::class.java).isInteractive
+        lifecycleScope.launch { appLockArmer.onActivityInactive(isScreenInteractive) }
     }
 
     private fun dismissSystemDialogs() {
@@ -184,7 +229,7 @@ internal class MainActivity : FragmentActivity() {
         }
     }
 
-    private fun setSecureMode(isSecure: Boolean) {
+    private fun setSecureMode(isSecure: Boolean, isBiometricLockEnabled: Boolean) {
         if (isSecure) {
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         } else {
@@ -192,7 +237,7 @@ internal class MainActivity : FragmentActivity() {
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            setRecentsScreenshotEnabled(!isSecure)
+            setRecentsScreenshotEnabled(!isSecure && !isBiometricLockEnabled)
         }
     }
 

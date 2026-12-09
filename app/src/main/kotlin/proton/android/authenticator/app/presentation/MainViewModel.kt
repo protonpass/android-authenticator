@@ -81,7 +81,7 @@ internal class MainViewModel @Inject constructor(
         )
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    internal val settingsStateFlow: StateFlow<SettingsState> = combine(
+    internal val settingsStateFlow: StateFlow<SettingsState?> = combine(
         observeSettingsUseCase().map { it.appLockType },
         observeIsAppLockedUseCase()
     ) { appLockType, isAppLocked ->
@@ -89,7 +89,7 @@ internal class MainViewModel @Inject constructor(
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.Eagerly,
-        initialValue = SettingsState()
+        initialValue = null
     )
 
     @OptIn(ExperimentalCoroutinesApi::class)

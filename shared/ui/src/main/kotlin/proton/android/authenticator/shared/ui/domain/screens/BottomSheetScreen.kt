@@ -37,13 +37,15 @@ fun BottomSheetScreen(
         skipPartiallyExpanded = skipPartiallyExpanded
     )
 
-    ModalBottomSheet(
-        modifier = modifier,
-        sheetState = sheetState,
-        containerColor = Theme.colorScheme.backgroundGradientBottom,
-        contentColor = Theme.colorScheme.textNorm,
-        onDismissRequest = onDismissed
-    ) {
-        content()
+    if (!LocalIsAppLocked.current) {
+        ModalBottomSheet(
+            modifier = modifier,
+            sheetState = sheetState,
+            containerColor = Theme.colorScheme.backgroundGradientBottom,
+            contentColor = Theme.colorScheme.textNorm,
+            onDismissRequest = onDismissed
+        ) {
+            content()
+        }
     }
 }

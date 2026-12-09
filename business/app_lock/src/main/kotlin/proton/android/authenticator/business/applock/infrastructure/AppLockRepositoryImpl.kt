@@ -28,7 +28,7 @@ import javax.inject.Inject
 
 internal class AppLockRepositoryImpl @Inject constructor() : AppLockRepository {
 
-    private val mutableAppLockState = MutableStateFlow(value = AppLockState.AuthNotRequired)
+    private val mutableAppLockState = MutableStateFlow(value = AppLockState.AuthRequired)
 
     override fun find(): Flow<AppLockState> = mutableAppLockState.asStateFlow()
 

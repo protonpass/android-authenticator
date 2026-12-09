@@ -23,6 +23,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -34,6 +35,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import proton.android.authenticator.business.settings.domain.Settings
@@ -84,13 +86,49 @@ internal class MainViewModelTest {
         lockState.value = true
         runCurrent()
 
-        assertEquals(true, viewModel.settingsStateFlow.value.isAppLocked)
+        assertEquals(true, viewModel.settingsStateFlow.value?.isAppLocked)
     }
 
-    private fun createViewModel() = MainViewModel(
+    // Until persisted settings load, the lock type is unknown: protected content must stay withheld.
+    @Test
+    fun settingsStateIsUnknownUntilPersistedSettingsLoad() = runTest(dispatcher) {
+        val settingsFlow = MutableSharedFlow<Settings>(replay = 1)
+        val viewModel = createViewModel(
+            settingsUseCase = mockk { every { this@mockk.invoke() } returns settingsFlow }
+        )
+        val collector: Job = launch { viewModel.settingsStateFlow.collect { } }
+        runCurrent()
+
+        assertNull(viewModel.settingsStateFlow.value)
+
+        settingsFlow.emit(mockk { every { appLockType } returns SettingsAppLockType.Biometric })
+        runCurrent()
+        collector.cancel()
+
+        assertEquals(
+            SettingsState(appLockType = SettingsAppLockType.Biometric, isAppLocked = false),
+            viewModel.settingsStateFlow.value
+        )
+    }
+
+    @Test
+    fun settingsStateReportsLockedWhenTheLockStateIsRequired() = runTest(dispatcher) {
+        lockState.value = true
+        val viewModel = createViewModel()
+        val collector: Job = launch { viewModel.settingsStateFlow.collect { } }
+        runCurrent()
+        collector.cancel()
+
+        assertEquals(
+            SettingsState(appLockType = SettingsAppLockType.Biometric, isAppLocked = true),
+            viewModel.settingsStateFlow.value
+        )
+    }
+
+    private fun createViewModel(settingsUseCase: ObserveSettingsUseCase = observeSettingsUseCase) = MainViewModel(
         observeEntryModelsUseCase = mockk(relaxed = true),
         getBuildFlavorUseCase = mockk(relaxed = true),
-        observeSettingsUseCase = observeSettingsUseCase,
+        observeSettingsUseCase = settingsUseCase,
         accountManager = mockk(relaxed = true),
         authOrchestrator = mockk(relaxed = true),
         timeProvider = mockk(relaxed = true),

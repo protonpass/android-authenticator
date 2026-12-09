@@ -27,8 +27,8 @@ import proton.android.authenticator.shared.ui.domain.theme.ThemeType
 
 @Immutable
 data class SettingsState(
-    val appLockType: SettingsAppLockType = SettingsAppLockType.None,
-    val isAppLocked: Boolean = false
+    val appLockType: SettingsAppLockType,
+    val isAppLocked: Boolean
 )
 
 @Immutable

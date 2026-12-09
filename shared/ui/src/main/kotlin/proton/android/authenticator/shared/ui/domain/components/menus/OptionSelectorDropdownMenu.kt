@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import proton.android.authenticator.shared.ui.R
 import proton.android.authenticator.shared.ui.domain.models.UiSelectorOption
+import proton.android.authenticator.shared.ui.domain.screens.LocalIsAppLocked
 import proton.android.authenticator.shared.ui.domain.theme.Theme
 import proton.android.authenticator.shared.ui.domain.theme.ThemeSpacing
 
@@ -45,7 +46,7 @@ fun <T> OptionSelectorDropdownMenu(
 ) {
     DropdownMenu(
         modifier = modifier,
-        expanded = isExpanded,
+        expanded = isExpanded && !LocalIsAppLocked.current,
         onDismissRequest = onDismissRequest,
         containerColor = Theme.colorScheme.backgroundGradientBottom
     ) {

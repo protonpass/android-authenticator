@@ -91,4 +91,35 @@ internal class AppLockArmerTest {
         assertEquals(AppLockState.AuthNotRequired, lockState)
     }
 
+    @Test
+    fun `activity inactive with the screen off arms the lock`() = runTest {
+        armer.onActivityInactive(isScreenInteractive = false)
+
+        assertEquals(AppLockState.AuthRequired, lockState)
+    }
+
+    @Test
+    fun `activity inactive with the screen on leaves the lock untouched`() = runTest {
+        armer.onActivityInactive(isScreenInteractive = true)
+
+        assertEquals(AppLockState.AuthNotRequired, lockState)
+    }
+
+    @Test
+    fun `process stop does not clear the lock armed by an inactive activity with the screen off`() = runTest {
+        armer.onActivityInactive(isScreenInteractive = false)
+        armer.onProcessStopped()
+
+        assertEquals(AppLockState.AuthRequired, lockState)
+    }
+
+    @Test
+    fun `activity inactive twice with the screen off keeps the lock armed through one process stop`() = runTest {
+        armer.onActivityInactive(isScreenInteractive = false)
+        armer.onActivityInactive(isScreenInteractive = false)
+        armer.onProcessStopped()
+
+        assertEquals(AppLockState.AuthRequired, lockState)
+    }
+
 }

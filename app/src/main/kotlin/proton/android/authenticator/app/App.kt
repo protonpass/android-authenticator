@@ -42,10 +42,8 @@ import proton.android.authenticator.app.initializers.SessionExpiredWorkInitializ
 import proton.android.authenticator.app.initializers.SyncPeriodicWorkInitializer
 import proton.android.authenticator.app.initializers.SyncWorkInitializer
 import proton.android.authenticator.app.logging.AuthenticatorExceptionHandler
-import proton.android.authenticator.business.applock.domain.AuthOverrideState
 import proton.android.authenticator.business.shared.telemetry.AuthenticatorTelemetryEvent
 import proton.android.authenticator.business.shared.telemetry.AuthenticatorTelemetryManager
-import proton.android.authenticator.features.shared.usecases.applock.UpdateAppLockStateUseCase
 import proton.android.authenticator.initializers.LoggerInitializer
 import proton.android.authenticator.initializers.SentryInitializer
 import javax.inject.Inject
@@ -61,10 +59,7 @@ internal class App : Application(), Configuration.Provider, ImageLoaderFactory {
     internal lateinit var imageLoader: Provider<ImageLoader>
 
     @Inject
-    internal lateinit var updateAppLockStateUseCase: UpdateAppLockStateUseCase
-
-    @Inject
-    internal lateinit var authOverrideState: AuthOverrideState
+    internal lateinit var appLockArmer: AppLockArmer
 
     @Inject
     internal lateinit var telemetryManager: AuthenticatorTelemetryManager
@@ -93,8 +88,6 @@ internal class App : Application(), Configuration.Provider, ImageLoaderFactory {
     }
 
     private fun initAppLockObserver() {
-        val appLockArmer = AppLockArmer(updateAppLockStateUseCase, authOverrideState)
-
         AppLifecycleObserver(
             onForeground = {
                 ProcessLifecycleOwner.get().lifecycleScope.launch {

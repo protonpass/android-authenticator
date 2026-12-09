@@ -21,10 +21,13 @@ package proton.android.authenticator.app
 import proton.android.authenticator.business.applock.domain.AppLockState
 import proton.android.authenticator.business.applock.domain.AuthOverrideState
 import proton.android.authenticator.features.shared.usecases.applock.UpdateAppLockStateUseCase
+import javax.inject.Inject
+import javax.inject.Singleton
 
 // Arms the app lock from signals that fire even when a lock/unlock cycle is shorter than the
 // ~700 ms ProcessLifecycleOwner stop delay.
-internal class AppLockArmer(
+@Singleton
+internal class AppLockArmer @Inject constructor(
     private val updateAppLockStateUseCase: UpdateAppLockStateUseCase,
     private val authOverrideState: AuthOverrideState
 ) {
@@ -35,6 +38,14 @@ internal class AppLockArmer(
     suspend fun onScreenOff() {
         isArmedByScreenOff = true
         updateAppLockStateUseCase(state = AppLockState.AuthRequired)
+    }
+
+    // Pickers and permission dialogs also pause the activity while the screen stays on; arming then
+    // would ask for unlock on return, since the process never stops to clear it.
+    suspend fun onActivityInactive(isScreenInteractive: Boolean) {
+        if (!isScreenInteractive) {
+            onScreenOff()
+        }
     }
 
     suspend fun onProcessStarted() {

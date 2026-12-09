@@ -70,6 +70,8 @@ fun AlertDialogScreen(
     isLoading: Boolean = false,
     dismissOnBackPress: Boolean = true
 ) {
+    if (LocalIsAppLocked.current) return
+
     val shouldShowActionButton = remember(key1 = isLoading) { !isLoading }
 
     AlertDialog(
