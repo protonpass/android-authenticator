@@ -21,6 +21,7 @@ package proton.android.authenticator.business.shared.infrastructure.persistence.
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import me.proton.core.account.data.db.AccountDatabase
+import me.proton.core.auth.data.db.AuthDatabase
 import me.proton.core.featureflag.data.db.FeatureFlagDatabase
 
 internal object AuthenticatorDatabaseMigrations {
@@ -46,6 +47,13 @@ internal object AuthenticatorDatabaseMigrations {
 
             // Update SessionEntity records from 'Pass' to 'Authenticator'
             db.execSQL("UPDATE SessionEntity SET product = 'Authenticator' WHERE product = 'Pass'")
+        }
+    }
+
+    internal val Migration_6_7 = object : Migration(startVersion = 6, endVersion = 7) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            AuthDatabase.MIGRATION_6.migrate(db)
+            AuthDatabase.MIGRATION_7.migrate(db)
         }
     }
 }
